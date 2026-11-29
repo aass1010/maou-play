@@ -26,7 +26,7 @@ function cardEl(cid,owner,w,h,o={}){
   const c=CARDS[cid], d=document.createElement("div");
   d.className="card "+owner; d.style.width=w+"px"; d.style.height=h+"px";
   const nums=o.n||c.n, q=o.q||c.q||[], fs=Math.max(11,Math.round(w*0.19));
-  const wl=(o.q||c.q||[]).includes("wall")?nums.map(v=>v===Math.max(...nums)):[], WL=()=>"";   // 鉄壁が守っている辺は、数字の下に小さな盾の印（下で付ける）
+  const wl=o.wall?o.wall:(o.q||c.q||[]).includes("wall")?nums.map(v=>v===Math.max(...nums)):[], WL=()=>"";   // 鉄壁が守っている辺は、数字の下に小さな盾の印（下で付ける）
   const [iw,ih]=IMG[c.im], bw=w*0.96, bh=h*0.76;   // 絵の入る場所（.art と同じ）
   const fr=(typeof SIZE!=="undefined"&&SIZE[c.im])||0, DPR=window.devicePixelRatio||1;   // 魔物：大きさの区分に合わせて枠のこの割合まで大きく（小さい生き物は小さめのまま）。人物：今までどおり
   const fit=iw<=bw&&ih<=bh, sc=!fit?(iw>bw*1.7&&ih>bh*1.3?0.5:1):fr?Math.max(1,Math.round(Math.min(bw/iw,bh*fr/ih)*DPR)/DPR):Math.max(1,Math.floor(Math.min(w*0.88/iw,h*0.66/ih)));   // 人物は今までの大きさのまま
@@ -187,7 +187,19 @@ function startGame(){ // 部屋を作った人が、そろえた乱数の種と�
 
 // もう二度と働かないくせ（札の下の名前を暗くする）：置いたときだけ働くくせは盤に置いたら役目を終える。一度きりのくせは使ったら終わり
 const ONPUT=["corner","center","edge","lone","pack","early","late","under","kin","rage","cheer","awe","gamble","seal","turn"];   // 斜め撃・連鎖・吸収は、号令・仇討ちでまた働くので暗くしない
-function spent(c){ const q=CARDS[c.cid].q||[]; return q.filter(k=>ONPUT.includes(k)||(k==="guard"&&!c.g)||(k==="spite"&&!c.sp)||(k==="revive"&&!c.rv&&c.rb===undefined)); }
+// 使えなくなった時点で暗くする（盤の埋まり方も見る）。上・右・下・左のとなりのマス（盤の外は −1）
+const NBR=i=>[i>=3?i-3:-1, i%3<2?i+1:-1, i<6?i+3:-1, i%3>0?i-1:-1];
+// 鉄壁：守っている辺のうち、その先のマスが空いている辺（そこからまだ攻められる）
+function wallOpen(c,i,b){ const nb=NBR(i); return [0,1,2,3].map(k=>(c.w||[]).includes(k)&&nb[k]>=0&&!b[nb[k]]); }
+function spent(c,i,b){ const q=CARDS[c.cid].q||[], nb=NBR(i).filter(t=>t>=0), open=nb.some(t=>!b[t]);
+  return q.filter(k=>ONPUT.includes(k)
+    ||(k==="guard"&&(!c.g||!open))||(k==="spite"&&(!c.sp||!open))||(k==="curse"&&!open)
+    ||(k==="revive"&&c.rb===undefined&&(!c.rv||!open))
+    ||(k==="wall"&&!wallOpen(c,i,b).some(x=>x))
+    ||(k==="ward"&&!open&&!nb.some(t=>b[t]&&b[t].o===c.o))); }
+// 手札：置く場所がもう無いくせ
+function handSpent(cid,b){ const q=CARDS[cid].q||[], empty=b.filter(x=>!x).length;
+  return q.filter(k=>(k==="early"&&empty<7)||(k==="corner"&&[0,2,6,8].every(t=>b[t]))||(k==="center"&&b[4])||(k==="edge"&&[1,3,5,7].every(t=>b[t]))); }
 // ---------- 画面：入口 ----------
 // ---------- 音 ----------
 const SND={ bgm:n=>{ try{ window.FUDA_SND&&FUDA_SND.bgm(n); }catch(_){} }, se:n=>{ try{ window.FUDA_SND&&FUDA_SND.se(n); }catch(_){} }, jingle:n=>{ try{ window.FUDA_SND&&FUDA_SND.jingle(n); }catch(_){} } };
@@ -321,7 +333,7 @@ function drawMatch(fx,bo){ // bo：演出の途中の盤（無ければ今の盤
   for(let i=0;i<9;i++){
     const ce=el("div","cell"); ce.style.width=D.cw+"px"; ce.style.height=D.ch+"px"; ce.dataset.i=i;
     const c=G.b[i];
-    if(c){ const full=CARDS[c.cid].q||[]; const e=cardEl(c.cid,c.o===me?"me":"op",D.cw-4,D.ch-4,{n:c.n.map(v=>v+wb(G,i,c.o)),shield:c.g,q:full,sealed:full.length&&!c.q.length,dim:spent(c)}); if(fx&&fx[i]) e.classList.add(fx[i]); e.onclick=()=>{ if(!EAT) detail(c.cid); }; ce.appendChild(e); }
+    if(c){ const full=CARDS[c.cid].q||[]; const e=cardEl(c.cid,c.o===me?"me":"op",D.cw-4,D.ch-4,{n:c.n.map(v=>v+wb(G,i,c.o)),shield:c.g,q:full,sealed:full.length&&!c.q.length,dim:spent(c,i,G.b),wall:wallOpen(c,i,G.b)}); if(fx&&fx[i]) e.classList.add(fx[i]); e.onclick=()=>{ if(!EAT) detail(c.cid); }; ce.appendChild(e); }
     bd.appendChild(ce);
   }
   s.appendChild(bd);
@@ -329,7 +341,7 @@ function drawMatch(fx,bo){ // bo：演出の途中の盤（無ければ今の盤
   const mr=el("div","row"); mr.style.minHeight="96px";
   const canGo=()=>M&&M.G&&!M.busy&&!M.over&&M.turn===me;
   if(!bo){ const cur=(G.lost||[0,0])[me]; if(cur>(M.rageSeen||0)&&!M.rageT){ M.rageT=Date.now(); M.rageFrom=M.rageSeen||0; setTimeout(()=>{ if(M){ M.rageSeen=cur; M.rageT=0; } },1200); } }
-  G.h[me].forEach((cid,i)=>{ if(!cid){ const e=el("div",""); e.style.cssText="width:64px;height:84px"; mr.appendChild(e); return; } const rg=(CARDS[cid].q||[]).includes("rage")?(bo?(M.rageSeen||0):(G.lost||[0,0])[me]):0, c=cardEl(cid,"me",64,84,{...(rg?{n:CARDS[cid].n.map(v=>cl(v+rg))}:{}),dim:G.b.filter(x=>!x).length<7?["early"]:[]}); if(rg){ if(!bo&&M.rageT&&Date.now()-M.rageT<250){   // 怒りで上がった：札が少し浮き、数字が前の数から緑の新しい数へ上がる（すぐ描き直されても、最初の一瞬なら演出をやり直す）
+  G.h[me].forEach((cid,i)=>{ if(!cid){ const e=el("div",""); e.style.cssText="width:64px;height:84px"; mr.appendChild(e); return; } const rg=(CARDS[cid].q||[]).includes("rage")?(bo?(M.rageSeen||0):(G.lost||[0,0])[me]):0, c=cardEl(cid,"me",64,84,{...(rg?{n:CARDS[cid].n.map(v=>cl(v+rg))}:{}),dim:handSpent(cid,G.b)}); if(rg){ if(!bo&&M.rageT&&Date.now()-M.rageT<250){   // 怒りで上がった：札が少し浮き、数字が前の数から緑の新しい数へ上がる（すぐ描き直されても、最初の一瞬なら演出をやり直す）
       const up=rg-M.rageFrom, ns=c.querySelectorAll(".n"); ns.forEach((e,k)=>{ e.innerHTML=N(cl(CARDS[cid].n[k]+rg-up)); });
       c.classList.add("rgup"); SND.se("chain"); if(window.FX&&FX.css) FX.css(); const t=el("div","fxlab",QK.rage.nm); c.appendChild(t);
       setTimeout(()=>{ ns.forEach((e,k)=>{ e.innerHTML=N(cl(CARDS[cid].n[k]+rg)); if(window.FX&&FX.bumpN) FX.bumpN(e,k,1); }); },260);
