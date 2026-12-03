@@ -1,7 +1,7 @@
 "use strict";
 // ===== 札の勝負の演出（ゲームの中の札勝負と、友だち対戦で共通） =====
 // 決まり（rules.js）が残した「起きたこと」と、その時の盤の写しを、ひと場面ずつ見せる。
-//   置く → 置いたときのくせ → 向かい合う2枚が浮いて、比べる数字が光る → 負けた札がひっくり返る → 連鎖 …
+//   置く → 置いたときのスキル → 向かい合う2枚が浮いて、比べる数字が光る → 負けた札がひっくり返る → 連鎖 …
 // FX.run(ev, render, done)
 //   render(board) … その盤で画面を描き直し、盤の入れ物（9つの .cell を持つ）を返す
 (function(){
@@ -41,12 +41,19 @@ function style(){ if(css) return; css=true; const s=document.createElement("styl
 .fxcmp b{color:#ffe08a}
 .fxban{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;font-size:30px;font-weight:900;letter-spacing:.12em;color:#ffe9a8;text-shadow:0 0 12px #ff9a20,0 2px 0 #000,-2px 0 0 #000,2px 0 0 #000,0 -2px 0 #000;animation:fxban .7s ease-out forwards;white-space:nowrap}
 @keyframes fxban{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.fxpin{position:absolute;box-sizing:border-box;height:6px;margin-top:-3px;border-radius:3px 0 0 3px;border:solid #7a5418aa;border-width:1px 0;z-index:6;pointer-events:none;transform-origin:0 50%;transform:rotate(var(--a));background:linear-gradient(90deg,#f0c050,#fff3c4);box-shadow:0 0 9px 2px #ffcf5acc;animation:fxpinin .26s cubic-bezier(.2,.7,.2,1) .1s backwards}
+@keyframes fxpinin{from{transform:rotate(var(--a)) scaleX(0)}to{transform:rotate(var(--a)) scaleX(1)}}
+.fxpinc{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;z-index:7;pointer-events:none;background:#fff6d8;box-shadow:0 0 0 1px #7a5418aa,0 0 10px 4px #ffcf5a;animation:fxpinc .3s ease-out .32s backwards}
+@keyframes fxpinc{from{transform:scale(0)}60%{transform:scale(1.5)}to{transform:scale(1)}}
+.fxpin.out,.fxpinc.out{animation:fxpinout .32s ease-in .12s forwards}
+@keyframes fxpinout{to{opacity:0}}
+@media (prefers-reduced-motion: reduce){.fxpin,.fxpinc{animation:none}}
 `; document.head.appendChild(s); }
 const SE=n=>{ try{ if(window.FX_SND) window.FX_SND(n); }catch(_){} };   // 音（友だち対戦のページだけ鳴る。無ければ何もしない）
-const QS=(then)=>{ SE("chain"); if(then==="flip") setTimeout(()=>SE(then),110); };   // くせが発動したら、どのくせも同じ音（数字の上がる・下がる音は鳴らさない）   // くせが発動したら、どのくせも同じ音。数字が動くときは、すぐあとに上がる・下がる音
+const QS=(then)=>{ SE("chain"); if(then==="flip") setTimeout(()=>SE(then),110); };   // スキルが発動したら、どのスキルも同じ音（数字の上がる・下がる音は鳴らさない）   // スキルが発動したら、どのスキルも同じ音。数字が動くときは、すぐあとに上がる・下がる音
 const card=(bd,i)=>{ const c=bd&&bd.querySelectorAll(".cell")[i]; return c&&c.querySelector(".card"); };
 function lab(bd,i,txt,cls){ const c=bd.querySelectorAll(".cell")[i]; if(!c||!txt) return; const e=document.createElement("div"); e.className="fxlab"+(cls?" "+cls:""); e.textContent=txt; c.appendChild(e); }
-// 数字が上がった／下がった：その数字を一瞬 緑／赤 に光らせて白に戻し、横に↑↓を出して消す（くせの名前には数字を付けない）
+// 数字が上がった／下がった：その数字を一瞬 緑／赤 に光らせて白に戻し、横に↑↓を出して消す（スキルの名前には数字を付けない）
 function bumpN(n,k,dir){ if(!n) return; n.classList.remove("nup","ndn"); void n.offsetWidth; n.classList.add(dir>0?"nup":"ndn");
   n.querySelectorAll(".fxb").forEach(x=>x.remove()); const a=document.createElement("i"); a.className="fxar fxb k"+k+" "+(dir>0?"up":"dn"); a.textContent=dir>0?"↑":"↓"; n.appendChild(a); }
 function bump(bd,i,dir,ks){ const c=card(bd,i); if(!c) return; const ns=c.querySelectorAll(".n"); (ks||[0,1,2,3]).forEach(k=>bumpN(ns[k],k,dir)); }
@@ -62,52 +69,99 @@ function cmp(bd,a,b,html){ const ca=bd.querySelectorAll(".cell")[a], cb=bd.query
   if(Math.abs(ra.top-rb.top)<4) y-=ra.height*0.3;          // 横どうし：数字は真ん中の高さにあるので、少し上に
   else if(Math.abs(ra.left-rb.left)<4) x+=ra.width*0.3;     // 縦どうし：数字は真ん中にあるので、少し右に
   e.style.left=x+"px"; e.style.top=y+"px"; bd.appendChild(e); }
+// 挟撃：はさむ2枚（置いた札 d.from と、向こうの味方 d.far）のへりから、金色の線がまん中へ伸びて、はさまれた札（d.cell）の上でつながる
+// 線は自分の札のへりから出す（自分の数字にはかぶせない）。はさまれた札の数字の上を通る＝「数字に関係なく」。つながった所に小さな光
+// mode："in"＝伸びる（2枚を光らせる）／"out"＝つながったまま出して、消える
+function pin(bd,d,mode){ const cs=bd.querySelectorAll(".cell"), T=cs[d.cell]; if(!T||!cs[d.from]||!cs[d.far]) return;
+  const r=bd.getBoundingClientRect(), mid=e=>{ const q=e.getBoundingClientRect(); return [q.left+q.width/2-r.left,q.top+q.height/2-r.top]; }, t=mid(T);
+  [d.from,d.far].forEach(i=>{ const c=card(bd,i), p=mid(cs[i]), dx=t[0]-p[0], dy=t[1]-p[1], len=Math.hypot(dx,dy); if(!len) return;
+    const s=c?(Math.abs(dx)>Math.abs(dy)?c.offsetWidth:c.offsetHeight)/2:0;
+    const l=document.createElement("i"); l.className="fxpin"+(mode==="out"?" out":""); l.style.cssText=`left:${(p[0]+dx/len*s).toFixed(1)}px;top:${(p[1]+dy/len*s).toFixed(1)}px;width:${(len-s+1).toFixed(1)}px;--a:${Math.atan2(dy,dx).toFixed(4)}rad`; bd.appendChild(l);
+    if(mode!=="out"&&c) c.classList.add("fxglow"); });
+  const k=document.createElement("i"); k.className="fxpinc"+(mode==="out"?" out":""); k.style.cssText=`left:${t[0].toFixed(1)}px;top:${t[1].toFixed(1)}px`; bd.appendChild(k); }   // 2本がつながった所に、小さな光
 // 守護：ひとつ前の場面とくらべて、守護で上がった（下がった）札の数字を光らせる。上がったときは、守護の札に名前を出す
 // skip：自分で置いた札（重ねたときの予告で、もう見せている）
 function wardDiff(bd,a,b,skip){ if(!a||!b||typeof wb!=="function") return; const A={b:a}, B={b:b}, named=new Set();
   b.forEach((c,i)=>{ if(!c||(i===skip&&!a[i])) return; const nw=wb(B,i,c.o), ow=a[i]&&a[i].cid===c.cid?wb(A,i,a[i].o):0; if(nw===ow) return;
-    bump(bd,i,nw>ow?1:-1); if(nw>ow) adj(i).forEach(([t])=>{ const w=b[t]; if(w&&w.o===c.o&&has(w,"ward")&&!named.has(t)){ named.add(t); lab(bd,t,QN("ward")); } }); }); }
-function bonusText(info){ // 置いたときに出たくせの名前だけ（上がった分は数字の↑で見せる）
+    bump(bd,i,nw>ow?1:-1); if(nw>ow) adj(i).forEach(([t])=>{ const w=b[t], p=a[t]; if(w&&w.o===c.o&&has(w,"ward")&&!named.has(t)&&!(a[i]&&a[i].cid===c.cid&&a[i].o===c.o&&p&&p.cid===w.cid&&p.o===w.o&&has(p,"ward")&&!p.hold)){ named.add(t); lab(bd,t,QN("ward")); } }); }); }
+function bonusText(info){ // 置いたときに出たスキルの名前だけ（上がった分は数字の↑で見せる）
   return (info||[]).map(([k])=>k==="turn"?"回転":QN(k)).join("　"); }
 
+// 回転：置いた札の4つの数字が、時計回りに r 個ぶん、札のまわりを回る。札はまず手札のときの向きで見えて（delay の間）、そこから数字が回って、置いたときの向きになる
+// 数字の場所は札の中の決まった4か所（上・右・下・左）。それぞれの数字が、元いた場所から今の場所まで、となりの場所を順に通って動く（間は、角を丸く回る）
+function orbit(bd,cell,r,delay,dur){ const c=card(bd,cell); if(!c||!r) return false; const ns=[...c.querySelectorAll(".n")]; if(ns.length<4||!ns[0].animate) return false;
+  try{ if(matchMedia("(prefers-reduced-motion: reduce)").matches) return false; }catch(_){}
+  const cx=c.clientWidth/2, cy=c.clientHeight/2, P=ns.map(e=>[e.offsetLeft+e.offsetWidth/2-cx,e.offsetTop+e.offsetHeight/2-cy]);   // 札のまん中から見た、4つの数字のまん中
+  ns.forEach((e,i)=>{ const pts=[]; for(let t=0;t<=r;t++){ const a=P[(i-r+t+4)%4]; if(t){ const b=P[(i-r+t-1+4)%4]; pts.push([0.7071*(a[0]+b[0]),0.7071*(a[1]+b[1])]); } pts.push(a); }
+    e.animate(pts.map(([x,y])=>({transform:`translate(${(x-P[i][0]).toFixed(1)}px,${(y-P[i][1]).toFixed(1)}px)`})),{duration:dur,delay,easing:"cubic-bezier(.5,0,.25,1)",fill:"backwards"}); });
+  return true; }
 window.FX={ css:style, bumpN, run(ev,render,done,pre0){
   style();
   const beats=[];
   const put=ev.find(e=>e.t==="put");
   // 自分で置いた札の、置く前から見えていた上がり方（怒りは手札で、角取り・群れなどは重ねたときに見せている）は、置いたときにもう一度は言わない。相手の札・博打・回転は言う
-  const SEEN=["corner","center","edge","lone","pack","early","late","under","rage","kin"];
+  const SEEN=["corner","center","edge","lone","pack","early","late","under","upset","rage"];
   if(put){ const mine=window.FX_ME!==undefined&&put.side===window.FX_ME, pc=put.snap&&put.snap[put.cell], order=pc?(CARDS[pc.cid].q||[]):[];
     const shown=(put.info||[]).filter(([k])=>!(mine&&SEEN.includes(k))).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
-    beats.push({snap:put.snap,wait:shown.length?750:360,go(bd){ SE("put"); const c=card(bd,put.cell); if(c){ c.classList.add("fxpop"); if(shown.length) c.classList.add("fxglow"); }
+    // 回転：置く（手札の向きのまま）→ 少し間 →「回転」の字と音といっしょに、数字が時計回りに回る → 少し間 → 勝負。回る数が多いほど、少し長く
+    const ti=shown.findIndex(([k,v])=>k==="turn"&&v), tr=ti>=0?(shown[ti][1]||0):0, tD=300, tT=380+140*tr;
+    // 守護を置いた：となりに味方がいれば、置いたあとに一拍おいて、味方の数字が上がる（威圧と同じ見せ方）。その拍までは、まだ上がっていない盤を見せる（hold）
+    const wn=pc&&has(pc,"ward")&&typeof wb==="function"?adj(put.cell).map(([t])=>t).filter(t=>put.snap[t]&&put.snap[t].o===pc.o):[];
+    const ps=wn.length?put.snap.map((c,i)=>i===put.cell?Object.assign({},c,{hold:1}):c):put.snap;
+    // 回転より前に働くスキル（博打）があるとき：その拍までは、まだ回る前の向きで見せる。回転の拍で、数字が回って今の向きになる
+    const ps0=ti>0?ps.map((c,i)=>i===put.cell&&c?Object.assign({},c,{n:[0,1,2,3].map(j=>c.n[(j+tr)%4]),w:(c.w||[]).map(j=>(j-tr+4)%4)}):c):ps;
+    // 相手が、守護のとなりに置いた：置いた札が守護で上がるのを、音と間で見せる（自分の札は、重ねたときの予告でもう見せている）
+    const wg=!mine&&pc&&typeof wb==="function"&&wb({b:put.snap},put.cell,pc.o)>0&&!shown.length;
+    beats.push({snap:ti>0?ps0:ps,wait:ti===0?tD+tT+420:(shown.length||wg)?750:360,go(bd){ SE("put"); if(wg) setTimeout(()=>QS("up"),120); const c=card(bd,put.cell); if(c){ c.classList.add("fxpop"); if(shown.length) c.classList.add("fxglow"); }
+      if(ti===0&&orbit(bd,put.cell,tr,tD,tT)){ setTimeout(()=>{ QS("up"); lab(bd,put.cell,bonusText([shown[0]])); },tD); return; }
       if(shown.length){ setTimeout(()=>QS("up"),120); lab(bd,put.cell,bonusText([shown[0]])); if(shown[0][0]!=="turn") bump(bd,put.cell,1); } }});
-    shown.slice(1).forEach(sh=>beats.push({snap:put.snap,wait:700,go(bd){ QS("up"); const c=card(bd,put.cell); if(c) c.classList.add("fxglow"); lab(bd,put.cell,bonusText([sh])); if(sh[0]!=="turn") bump(bd,put.cell,1); }})); }
-  // 置いたときのくせ（励まし・威圧・封印）
+    shown.slice(1).forEach((sh,j)=>{ const k=j+1; beats.push({snap:k<ti?ps0:ps,wait:k===ti?tD+tT+420:700,go(bd){ const c=card(bd,put.cell); if(c) c.classList.add("fxglow");
+      if(k===ti&&orbit(bd,put.cell,tr,tD,tT)){ setTimeout(()=>{ QS("up"); lab(bd,put.cell,bonusText([sh])); },tD); return; }
+      QS("up"); lab(bd,put.cell,bonusText([sh])); if(sh[0]!=="turn") bump(bd,put.cell,1); }}); });
+    if(wn.length) beats.push({snap:put.snap,wait:750,go(bd){ QS("up"); const c=card(bd,put.cell); if(c) c.classList.add("fxglow"); wn.forEach(t=>{ const e=card(bd,t); if(e) e.classList.add("fxpop"); }); }}); }   // 数字の↑と「守護」の字は、wardDiff が出す
+  // 置いたときのスキル（励まし・威圧・封印）
   const on=ev.filter(e=>e.lv===1&&(e.t==="buff"||e.t==="debuff"||e.t==="seal"));
   [...new Set(on.map(e=>e.q))].forEach(qk=>{ const g=on.filter(e=>e.q===qk);
     beats.push({snap:g[g.length-1].snap,wait:750,go(bd){ QS(qk==="seal"?null:g[0].t==="buff"?"up":"down"); const src=g[0].from; const c=card(bd,src); if(c) c.classList.add("fxglow"); lab(bd,src,QN(qk));
       g.forEach(e=>{ const t=card(bd,e.cell); if(t) t.classList.add("fxpop"); if(e.t!=="seal") bump(bd,e.cell,e.t==="buff"?1:-1); }); }}); });
   // 勝負：段ごと（1＝置いた札から、2＝連鎖）。向かい合う2枚が浮く → 比べる数字が光る → 負けた札がひっくり返る
   // 勝負：起きた順に、ひとかたまりずつ（1＝置いた札、3＝号令で動いた味方、4＝仇討ち、x.5＝その札の連鎖、x.75＝その札の吸収）
-  const LV=[...new Set(ev.filter(e=>e.t==="duel"||e.t==="miss"||e.t==="drain").map(e=>e.lv))];
-  let cheerShown=false;
-  for(const lv of LV){
-    const drs=ev.filter(e=>e.lv===lv&&e.t==="drain");
+  // 修正版：中で動いた順に、勝負する札ごとに1つずつ見せる（st＝その札の、その番の勝負の番号）
+  //   置いた札（上下左右と斜めは同時）→ 追撃の札が1枚ずつ → 吸収 → その札が取った祟り・道連れ（late）→ 号令の味方が1枚ずつ → 仇討ちの札が1枚ずつ
+  const ST=[...new Set(ev.filter(e=>e.st&&(e.t==="duel"||e.t==="miss"||e.t==="drain"||e.late||e.t==="pinch")).map(e=>e.st))];
+  let cheerShown=false; const chainShown=new Set();
+  const lateBeat=lt=>beats.push({snap:lt[lt.length-1].snap,wait:720,go(bd){ QS(lt.some(e=>e.t==="curse")?"down":null);
+    lt.forEach(e=>{ const c=card(bd,e.cell); if(e.t==="curse"){ if(c) c.classList.add("fxpop"); lab(bd,e.cell,QN("curse")); bump(bd,e.cell,-1); }
+      if(e.t==="spite"){ if(c) c.classList.add("fin"); lab(bd,e.cell,QN("spite")); } }); }});
+  for(const st of ST){
+    const grp=ev.filter(e=>e.st===st);
+    // 挟撃（置いた札の勝負が全部終わったあと。勝負ではないので、数字は光らせない）：はさむ2枚が光って金色の線がつながる →「挟撃」の字は持っている札の上（2枚とも持つときは置いた札）→ はさまれた札が返る → 線が消える
+    const pz=grp.filter(e=>e.t==="pinch");
+    if(pz.length){ const p0=pz[0].pre||pz[0].snap;
+      beats.push({snap:p0,wait:820,go(bd){ QS(); const nm=new Set(); pz.forEach(d=>{ const t=card(bd,d.cell); if(t) t.classList.add("lift"); pin(bd,d,"in"); nm.add(p0[d.from]&&has(p0[d.from],"pinch")?d.from:d.far); }); nm.forEach(i=>lab(bd,i,QN("pinch"))); },
+        out(bd){ pz.forEach(d=>{ SE("flip"); const c=card(bd,d.cell); if(c){ c.classList.remove("lift"); c.classList.add("fout"); } }); }});
+      beats.push({snap:pz[pz.length-1].snap,wait:620,go(bd){ pz.forEach(d=>{ const c=card(bd,d.cell); if(c) c.classList.add("fin"); pin(bd,d,"out"); }); }});
+      continue; }
+    const drs=grp.filter(e=>e.t==="drain");
     if(drs.length){ beats.push({snap:drs[drs.length-1].snap,wait:650,go(bd){ QS("up"); drs.forEach(e=>{ const c=card(bd,e.cell); if(c) c.classList.add("fxpop","fxglow"); lab(bd,e.cell,QN("drain")); bump(bd,e.cell,1); }); }}); continue; }
-    const all=ev.filter(e=>e.lv===lv&&e.t!=="buff"&&e.t!=="debuff"&&e.t!=="seal");
-    const duels=all.filter(e=>e.t==="duel"), miss=all.filter(e=>e.t==="miss"); if(!duels.length&&!miss.length) continue;
+    const lt=grp.filter(e=>e.late);
+    const all=grp.filter(e=>!e.late&&e.t!=="buff"&&e.t!=="debuff"&&e.t!=="seal");
+    const duels=all.filter(e=>e.t==="duel"), miss=all.filter(e=>e.t==="miss");
+    if(!duels.length&&!miss.length){ if(lt.length) lateBeat(lt); continue; }
+    const lv=(duels[0]||miss[0]).lv;
     const outs=all.filter(e=>e.t!=="duel"&&e.t!=="miss");
     const flips=outs.filter(e=>e.t==="flip").map(e=>e.cell), guards=outs.filter(e=>e.t==="guard");
     const s0=(duels[0]||miss[0]).snap, base=Math.floor(lv);
-    // くせの名前は、そのくせを持つ札の上に出す（号令＝置いた札、仇討ち＝仕返しする札、連鎖・王威＝その連鎖のもとの札）
+    // スキルの名前は、そのスキルを持つ札の上に出す（号令＝置いた札、仇討ち＝仕返しする札、連鎖・王威＝その連鎖のもとの札。連鎖・王威は最初の追撃のときだけ）
     const labs=[];
-    if(lv!==base){ if(duels.length) [...new Set(duels.map(d=>d.src))].forEach(sc=>{ const q=(s0[sc]&&s0[sc].q)||[]; labs.push([sc,q.includes("king")?"king":"chain"]); }); }
+    if(lv!==base){ if(duels.length) [...new Set(duels.map(d=>d.src))].forEach(sc=>{ const k=sc+":"+base; if(chainShown.has(k)) return; chainShown.add(k); const q=(s0[sc]&&s0[sc].q)||[]; labs.push([sc,q.includes("king")?"king":"chain"]); }); }
     else if(base===3&&!cheerShown&&put){ labs.push([put.cell,"cheer"]); cheerShown=true; }
     else if(base===4) [...new Set([...duels,...miss].map(d=>d.from))].forEach(f=>labs.push([f,"avenge"]));
     if(labs.length) beats.push({snap:s0,wait:650,go(bd){ SE("chain"); labs.forEach(([i,qk])=>{ const c=card(bd,i); if(c) c.classList.add("fxglow","fxpop"); lab(bd,i,QN(qk)); }); }});
     beats.push({snap:s0,wait:duels.length?760:560,go(bd){
       // 取れなかった組：こちらの数字を灰色にするだけ（札は浮かせない）
       if(!duels.length) SE("miss");
-      miss.forEach(d=>{ hit(bd,d.from,d.mi,"miss"); });
+      miss.forEach(d=>{ hit(bd,d.from,d.mi,"miss"); if(d.how==="diag") hit(bd,d.cell,d.ti,"miss"); });   // 斜めは、相手の数字（一番小さい数字）も灰色にして、どの札と比べたか分かるように
       duels.forEach(d=>{ const a=card(bd,d.from), t=card(bd,d.cell); if(a) a.classList.add("lift"); if(t) t.classList.add("lift");
         hit(bd,d.from,d.mi,"hit","up"); hit(bd,d.cell,d.ti,"lose","dn"); });
       const dg=[...new Set(duels.filter(d=>d.how==="diag").map(d=>d.from))]; dg.forEach(f=>lab(bd,f,QN("diag"))); if(dg.length&&!labs.length) QS();
@@ -119,12 +173,16 @@ window.FX={ css:style, bumpN, run(ev,render,done,pre0){
       outs.forEach(e=>{ if(e.t==="curse"){ const c=card(bd,e.cell); if(c) c.classList.add("fxpop"); lab(bd,e.cell,QN("curse")); bump(bd,e.cell,-1); }
         if(e.t==="spite"){ const c=card(bd,e.cell); if(c) c.classList.add("fin"); lab(bd,e.cell,QN("spite")); } });
     }});
+    if(lt.length) lateBeat(lt);   // 追撃の札が取った祟り・道連れは、その追撃が終わったところで
   }
   // 手の終わり：成長の札が育つ → 執念の札が持ち主に戻る
   const gr=ev.filter(e=>e.t==="grow");
   if(gr.length) beats.push({snap:gr[gr.length-1].snap,wait:700,go(bd){ QS("up"); gr.forEach(e=>{ const c=card(bd,e.cell); if(c) c.classList.add("fxpop"); lab(bd,e.cell,QN("grow")); bump(bd,e.cell,1); }); }});
   const bk=ev.filter(e=>e.t==="back");
   if(bk.length) beats.push({snap:bk[bk.length-1].snap,wait:700,go(bd){ QS("flip"); bk.forEach(e=>{ const c=card(bd,e.cell); if(c) c.classList.add("fin"); lab(bd,e.cell,QN("revive")); bump(bd,e.cell,1); }); }});
+  // 結界：手がぜんぶ終わったら、結界の札が光って、選んだマスに結界の印が出る（相手は次の1手だけ、そこに置けない）
+  const br=ev.find(e=>e.t==="barrier");
+  if(br) beats.push({snap:br.snap,wait:900,go(bd){ QS(); const c=card(bd,br.from); if(c) c.classList.add("fxglow","fxpop"); lab(bd,br.from,QN("barrier")); const ce=bd.querySelectorAll(".cell")[br.cell]; if(ce){ const m=document.createElement("div"); m.className="barm"; m.textContent=QN("barrier"); ce.appendChild(m); } }});
   let i=0, bd=null, last=pre0;
   const mine=put&&window.FX_ME!==undefined&&put.side===window.FX_ME?put.cell:-1;
   const next=()=>{ if(i>=beats.length){ done(); return; } const b=beats[i++];

@@ -4,180 +4,12 @@ const RARE=["","#d8d8d8","#d8d8d8","#d8d8d8","#b57cf0","#f2c23c","#fff"];   // �
 const base=id=>String(id).split("|")[0];
 const KIND_NM={"魔物":"魔物の札","色違い":"色違いの札","光る":"光る札","人物":"人物の札","限定":"限定の札"};
 const KEY="rpgCards1";
-// ---------- このRPGの世界の札（物語に出てくる魔物と人だけ。試作の240枚は使わない） ----------
-// n＝上・右・下・左の数字。★1は合計13前後、★2は16、★3は21、★4は25
-const WORLD={
-  w_koromochi:{nm:"コロモチ",r:1,n:[3,3,3,4],src:"img/m_koromochi.png",sz:[26,20],k:"魔物"},
-  w_kawauso:{nm:"カワウソ盗",r:1,n:[5,5,2,1],src:"img/monster_131.png",sz:[24,22],k:"魔物"},
-  w_mizugumo:{nm:"ミズグモ",r:1,n:[2,5,4,2],src:"img/m_mizugumo.png",sz:[57,40],k:"魔物"},
-  w_donguri:{nm:"ドングリ兵",r:1,n:[4,2,3,4],src:"img/monster_130.png",sz:[23,30],k:"魔物"},
-  w_fukuro:{nm:"見張りのフクロウ",r:1,n:[3,4,2,4],src:"img/monster_112.png",sz:[22,30],k:"魔物"},
-  w_hane:{nm:"ハネネズミ",r:1,n:[5,2,5,1],src:"img/monster_132.png",sz:[20,22],k:"魔物"},
-  w_kakashi:{nm:"カカシ番",r:2,n:[2,6,5,3],src:"img/monster_088.png",sz:[65,70],k:"魔物"},
-  w_ookami:{nm:"モリオオカミ",r:2,n:[6,4,2,4],src:"img/m_ookami.png",sz:[56,45],k:"魔物"},
-  w_oya:{nm:"オヤミズグモ",r:3,n:[4,7,6,4],src:"img/monster_134.png",sz:[89,70],k:"魔物"},
-  w_ishikoro:{nm:"イシコロ小僧",r:1,n:[3,4,4,2],src:"img/monster_133.png",sz:[35,35],k:"魔物"},
-  w_tsuta:{nm:"ツタ鎧",r:2,n:[5,3,6,2],src:"img/monster_005.png",sz:[37,72],k:"魔物"},
-  w_garm:{nm:"石橋のガルム",r:4,n:[7,5,7,6],src:"img/c_garm.png",sz:[44,59],k:"魔物"},
-  w_nushi:{nm:"ヌシガエル",r:4,n:[5,6,8,6],src:"img/monster_135.png",sz:[89,90],k:"魔物"},
-  w_bram:{nm:"脱走騎士",r:3,n:[6,6,5,4],src:"img/c_bram.png",sz:[42,59],k:"人物"},
-  w_teo:{nm:"見習い剣士",r:2,n:[5,4,3,4],src:"img/c_teo.png",sz:[32,59],k:"人物"},
-  w_rinka:{nm:"拳法娘",r:2,n:[6,3,3,4],src:"img/c_rinka.png",sz:[35,59],k:"人物"},
-  w_toraji:{nm:"船着きの見張り",r:2,n:[3,5,5,3],src:"img/c_toraji.png",sz:[34,58],k:"人物"},
-  w_seri:{nm:"猟師の娘",r:2,n:[4,6,2,4],src:"img/c_seri.png",sz:[33,58],k:"人物"},
-  w_poruka:{nm:"貸本屋の娘",r:2,n:[2,4,6,4],src:"img/c_poruka.png",sz:[34,58],k:"人物"},
-  w_komari:{nm:"森のいたずらっ子",r:2,n:[5,2,4,5],src:"img/c_komari.png",sz:[37,49],k:"人物"},
-  w_nat:{nm:"旅の機械いじり",r:2,n:[3,3,5,5],src:"img/c_nat.png",sz:[41,58],k:"人物"},
-  w_karin:{nm:"鐘つき見習い",r:2,n:[4,4,4,4],src:"img/c_karin.png",sz:[39,59],k:"人物"},
-  w_mugiwara:{nm:"ムギワラ坊",r:1,n:[4,3,3,3],src:"img/monster_136.png",sz:[31,35],k:"魔物"},
-  w_kamausagi:{nm:"カマウサギ",r:1,n:[5,4,1,3],src:"img/monster_003.png",sz:[40,45],k:"魔物"},
-  w_fusha:{nm:"フウシャ虫",r:2,n:[3,6,2,5],src:"img/monster_082.png",sz:[35,35],k:"魔物"},
-  w_doro:{nm:"ドロ人形",r:2,n:[6,2,6,2],src:"img/monster_031.png",sz:[72,70],k:"魔物"},
-  w_hakamori:{nm:"ハカモリ鴉",r:1,n:[4,4,2,3],src:"img/monster_037.png",sz:[31,30],k:"魔物"},
-  w_rousoku:{nm:"ロウソク霊",r:2,n:[2,5,5,4],src:"img/monster_007.png",sz:[22,35],k:"魔物"},
-  w_sekkan:{nm:"石棺ヤドカリ",r:2,n:[6,2,3,5],src:"img/monster_138.png",sz:[27,30],k:"魔物"},
-  w_shishi:{nm:"双頭の石獅子",r:4,n:[7,6,6,6],src:"img/monster_139.png",sz:[88,75],k:"魔物"},
-  w_honeban:{nm:"ホネ番兵",r:2,n:[5,5,3,3],src:"img/monster_035.png",sz:[43,70],k:"魔物"},
-  w_rizeria:{nm:"王女リゼリア",r:4,n:[6,8,5,6],src:"img/c_rizeria.png",sz:[31,64],k:"人物"},
-  w_hanna:{nm:"木こり娘",r:3,n:[7,6,3,5],src:"img/c_hanna.png",sz:[39,58],k:"人物"},
-  w_sig:{nm:"黒外套の隊長",r:3,n:[7,4,6,4],src:"img/c_sig2.png",sz:[41,59],k:"人物"},
-  w_vald:{nm:"宰相",r:4,n:[5,7,6,7],src:"img/c_vald.png",sz:[33,59],k:"人物"},
-  w_edmon:{nm:"慈王",r:4,n:[4,8,7,6],src:"img/c_edmon.png",sz:[41,58],k:"人物"},
-  w_shoki:{nm:"役場の書記",r:1,n:[2,4,3,5],src:"img/c_shoki.png",sz:[33,59],k:"人物"},
-  w_kai:{nm:"渡し守",r:3,n:[6,5,4,6],src:"img/c_kai.png",sz:[35,59],k:"人物"},
-  w_iei:{nm:"渡し守（遺影）",r:3,n:[5,6,5,5],src:"img/c_iei.png",sz:[34,59],k:"人物"},
-  w_jako:{nm:"泣き屋のジャコ",r:3,n:[6,4,5,6],src:"img/c_jako.png",sz:[36,59],k:"人物"},
-  w_gonzo:{nm:"胴元ゴンゾ",r:3,n:[7,5,4,5],src:"img/c_gonzo.png",sz:[38,59],k:"人物"},
-  w_sekimori:{nm:"東の関守",r:2,n:[3,6,5,2],src:"img/c_sekimori.png",sz:[32,58],k:"人物"},
-  w_tomon:{nm:"東門の門番",r:1,n:[4,4,3,2],src:"img/c_tomon.png",sz:[35,58],k:"人物"},
-  w_nakiya:{nm:"泣き屋",r:1,n:[3,3,4,3],src:"img/c_nakiya.png",sz:[34,58],k:"人物"},
-  w_akamugi:{nm:"アカムギ蛇",r:1,n:[4,2,3,4],src:"img/m_akamugi.png",sz:[32,30],k:"魔物"},
-  w_margo:{nm:"大頭取マルゴ",r:4,n:[7,6,6,6],src:"img/c_margo.png",sz:[38,58],k:"人物"},
-  w_aster:{nm:"勇者アスター",r:4,n:[8,6,5,6],src:"img/c_aster.png",sz:[34,58],k:"人物"},
-  w_gina:{nm:"闘技場の受付",r:2,n:[4,5,3,4],src:"img/c_gina.png",sz:[33,59],k:"人物"},
-  w_shokanban:{nm:"商館の番人",r:2,n:[5,6,2,3],src:"img/c_shokanban.png",sz:[40,58],k:"人物"},
-  w_tobakuban:{nm:"賭場の番人",r:2,n:[6,3,4,3],src:"img/c_tobakuban.png",sz:[36,58],k:"人物"},
-  w_taisho:{nm:"隊商の男",r:1,n:[3,4,3,3],src:"img/c_taisho.png",sz:[40,59],k:"人物"},
-  w_mizuuri:{nm:"水売りの娘",r:1,n:[2,4,4,3],src:"img/c_mizuuri.png",sz:[33,59],k:"人物"},
-  w_ryogae:{nm:"両替商",r:1,n:[3,3,3,4],src:"img/c_ryogae.png",sz:[31,58],k:"人物"},
-  w_tsubo:{nm:"壺振り",r:2,n:[4,4,4,4],src:"img/c_tsubo.png",sz:[37,59],k:"人物"},
-  w_keihin:{nm:"景品係",r:1,n:[3,3,4,3],src:"img/c_keihin.png",sz:[33,59],k:"人物"},
-  w_hagewashi:{nm:"ハゲワシ僧",r:2,n:[5,3,5,4],src:"img/monster_047.png",sz:[56,35],k:"魔物"},
-  w_sunaningyo:{nm:"砂人形",r:2,n:[6,6,2,2],src:"img/m_sunaningyo.png",sz:[72,70],k:"魔物"},
-  w_miira:{nm:"ミイラ猫",r:2,n:[4,5,3,5],src:"img/monster_143.png",sz:[36,30],k:"魔物"},
-  w_koganegai:{nm:"コガネガイ",r:3,n:[7,5,4,5],src:"img/m_koganegai.png",sz:[48,40],k:"魔物"},
-  w_zazan:{nm:"大砂蟲ザザーン",r:4,n:[8,7,5,7],src:"img/monster_024.png",sz:[59,70],k:"魔物"},
-  w_tozoku:{nm:"岩窟の盗賊",r:1,n:[4,3,4,3],src:"img/c_tozoku.png",sz:[35,58],k:"人物"},
-  w_sasha:{nm:"砂蠍のサーシャ",r:4,n:[7,5,7,6],src:"img/c_sasha.png",sz:[36,59],k:"人物"},
-  w_rojin:{nm:"谷の老人",r:1,n:[2,3,4,4],src:"img/c_rojin.png",sz:[40,59],k:"人物"},
-  w_fukumen:{nm:"覆面の買い手",r:3,n:[6,6,6,3],src:"img/c_fukumen.png",sz:[40,59],k:"人物"},
-  w_dreg:{nm:"片鉤のドレッグ",r:4,n:[8,5,6,6],src:"img/c_dreg.png",sz:[45,59],k:"人物"},
-  w_kaizoku:{nm:"入り江の海賊",r:2,n:[5,4,4,4],src:"img/c_kaizoku.png",sz:[41,59],k:"人物"},
-  w_yakunin:{nm:"港の役人",r:1,n:[3,4,4,2],src:"img/c_yakunin.png",sz:[37,59],k:"人物"},
-  w_ryoshi:{nm:"年寄りの漁師",r:1,n:[2,4,3,4],src:"img/c_ryoshi.png",sz:[40,59],k:"人物"},
-  w_okamiS:{nm:"酒場の女将",r:2,n:[6,3,5,3],src:"img/c_okamis.png",sz:[38,58],k:"人物"},
-  w_uouri:{nm:"魚売り",r:1,n:[4,3,2,4],src:"img/c_uouri.png",sz:[33,59],k:"人物"},
-  w_todai:{nm:"灯台守",r:2,n:[3,5,4,5],src:"img/c_todai.png",sz:[42,58],k:"人物"},
-  w_minarai:{nm:"船大工の見習い",r:1,n:[3,3,4,3],src:"img/c_minarai.png",sz:[29,50],k:"人物"},
-  w_hatch:{nm:"船大工ハッチ",r:2,n:[5,5,3,4],src:"img/c_hatch.png",sz:[37,59],k:"人物"},
-  w_suifu:{nm:"水夫頭",r:2,n:[6,4,4,3],src:"img/c_suifu.png",sz:[40,59],k:"人物"},
-  w_gaikotsu:{nm:"海賊ガイコツ",r:2,n:[5,4,3,5],src:"img/m_gaikotsu.png",sz:[43,70],k:"魔物"},
-  w_fujitsubo:{nm:"フジツボ岩男",r:2,n:[3,7,4,3],src:"img/m_fujitsubo.png",sz:[84,90],k:"魔物"},
-  w_yadokahou:{nm:"ヤドカリ砲",r:2,n:[6,2,5,3],src:"img/monster_146.png",sz:[36,35],k:"魔物"},
-  w_tobiuo:{nm:"トビウオ槍",r:1,n:[5,2,2,3],src:"img/monster_145.png",sz:[51,35],k:"魔物"},
-  w_kurage:{nm:"クラゲ提灯",r:1,n:[2,4,4,2],src:"img/monster_086.png",sz:[33,40],k:"魔物"},
-  w_kamome:{nm:"カモメ団",r:1,n:[4,3,1,4],src:"img/monster_026.png",sz:[37,30],k:"魔物"},
-  w_utsubo:{nm:"大ウツボ",r:4,n:[7,8,5,6],src:"img/m_utsubo.png",sz:[114,95],k:"魔物"},
-  w_mifa:{nm:"神託の巫女ミーファ",r:4,n:[6,8,6,7],src:"img/c_mifa.png",sz:[36,58],k:"人物"},
-  w_ordo:{nm:"大司教オルド",r:3,n:[5,6,6,5],src:"img/c_ordo.png",sz:[32,58],k:"人物"},
-  w_riko:{nm:"司書見習いリコ",r:1,n:[3,4,3,3],src:"img/c_riko.png",sz:[28,50],k:"人物"},
-  w_monso:{nm:"門の僧",r:1,n:[3,3,4,3],src:"img/c_monso.png",sz:[31,58],k:"人物"},
-  w_kairouso:{nm:"回廊の僧",r:2,n:[4,5,3,5],src:"img/c_kairouso.png",sz:[31,58],k:"人物"},
-  w_junreiM:{nm:"巡礼の男",r:1,n:[3,3,3,4],src:"img/c_junreim.png",sz:[37,59],k:"人物"},
-  w_junreiF:{nm:"巡礼の女",r:1,n:[4,3,3,3],src:"img/c_junreif.png",sz:[38,58],k:"人物"},
-  w_hoshigashi:{nm:"星菓子売り",r:1,n:[2,5,3,3],src:"img/c_hoshigashi.png",sz:[40,59],k:"人物"},
-  w_kanetsukiS:{nm:"鐘つきの老僧",r:2,n:[5,3,5,4],src:"img/c_kanetsukis.png",sz:[40,59],k:"人物"},
-  w_seitonoko:{nm:"聖都の子",r:1,n:[4,2,4,3],src:"img/c_seitonoko.png",sz:[40,47],k:"人物"},
-  w_junreigani:{nm:"巡礼ガニ",r:1,n:[4,4,2,3],src:"img/monster_025.png",sz:[41,30],k:"魔物"},
-  w_shirayuri:{nm:"白百合の精",r:2,n:[3,4,5,4],src:"img/monster_147.png",sz:[19,25],k:"魔物"},
-  w_kanetsuki:{nm:"鐘つきコウモリ",r:1,n:[4,2,4,3],src:"img/monster_015.png",sz:[63,30],k:"魔物"},
-  w_irogarasu:{nm:"色硝子蝶",r:2,n:[5,3,4,4],src:"img/monster_148.png",sz:[41,30],k:"魔物"},
-  w_inoriseki:{nm:"祈り石像",r:3,n:[4,7,6,4],src:"img/monster_058.png",sz:[32,70],k:"魔物"},
-  w_rouko:{nm:"蝋涙コロモチ",r:1,n:[3,4,3,2],src:"img/m_rouko.png",sz:[20,20],k:"魔物"},
-  w_shugozo:{nm:"沈黙の守護像",r:4,n:[7,6,7,7],src:"img/monster_065.png",sz:[87,70],k:"魔物"},
-  w_seiei:{nm:"黒外套の精鋭",r:3,n:[6,5,5,6],src:"img/monster_077.png",sz:[52,70],k:"魔物"},
-  w_tetsuken:{nm:"鉄の番犬",r:2,n:[5,4,3,4],src:"img/monster_079.png",sz:[54,45],k:"魔物"},
-  w_fuurou:{nm:"封蝋コウモリ",r:1,n:[3,4,3,3],src:"img/m_fuurou.png",sz:[55,29],k:"魔物"},
-  w_kurohei:{nm:"黒外套の兵",r:1,n:[4,3,3,3],src:"img/monster_018.png",sz:[42,70],k:"魔物"},
-  w_kerbe:{nm:"三つ首の鉄犬ケルベ",r:4,n:[7,7,6,7],src:"img/m_kerbe.png",sz:[126,90],k:"魔物"},
-  w_oswald:{nm:"騎士団長オズワルド",r:3,n:[6,5,5,5],src:"img/c_oswald.png",sz:[40,58],k:"人物"},
-  w_kishi:{nm:"王城の騎士",r:1,n:[4,3,3,3],src:"img/c_kishi.png",sz:[35,58],k:"人物"},
-  w_teishin:{nm:"廷臣",r:1,n:[2,4,3,4],src:"img/c_teishin.png",sz:[31,58],k:"人物"},
-  w_yukiusagi:{nm:"ユキウサギ兵",r:1,n:[3,3,4,3],src:"img/m_yukiusagi.png",sz:[40,41],k:"魔物"},
-  w_shimofuri:{nm:"シモフリ狼",r:2,n:[5,3,4,4],src:"img/monster_054.png",sz:[71,45],k:"魔物"},
-  w_yukidaruma:{nm:"雪だるま親方",r:2,n:[3,5,5,3],src:"img/monster_098.png",sz:[50,45],k:"魔物"},
-  w_kogoe:{nm:"凍えた兵",r:1,n:[4,3,2,4],src:"img/monster_039.png",sz:[44,70],k:"魔物"},
-  w_tsurara:{nm:"ツララ蜘蛛",r:2,n:[4,4,4,4],src:"img/m_tsurara.png",sz:[57,40],k:"魔物"},
-  w_shirokuma:{nm:"白熊武者",r:3,n:[6,6,4,5],src:"img/monster_052.png",sz:[106,90],k:"魔物"},
-  w_hyouga:{nm:"氷河ムカデ",r:4,n:[7,6,7,7],src:"img/m_hyouga.png",sz:[79,40],k:"魔物"},
-  w_senken:{nm:"先遣隊の兵",r:1,n:[4,4,3,2],src:"img/monster_070.png",sz:[65,70],k:"魔物"},
-  w_toride:{nm:"砦の兵",r:1,n:[3,4,3,3],src:"img/c_toride.png",sz:[35,58],k:"人物"},
-  w_bolts:{nm:"炊事兵ボルツ",r:2,n:[3,5,4,4],src:"img/c_bolts.png",sz:[37,59],k:"人物"},
-  w_toby:{nm:"新兵トビー",r:2,n:[5,3,3,5],src:"img/c_toby.png",sz:[33,58],k:"人物"},
-  w_nel:{nm:"ミルナのネル",r:1,n:[2,4,4,3],src:"img/c_nel.png",sz:[38,58],k:"人物"},
-  w_elma:{nm:"魔術師エルマ",r:4,n:[7,5,7,6],src:"img/c_elma.png",sz:[38,58],k:"人物"},
-  w_rokka:{nm:"槍騎士ロッカ",r:3,n:[5,6,5,5],src:"img/c_rokka.png",sz:[31,58],k:"人物"},
-  w_gerd:{nm:"先遣隊長ゲルト",r:3,n:[6,5,4,6],src:"img/c_gerd.png",sz:[42,58],k:"人物"},
-  w_dag:{nm:"坑夫頭ダグ",r:2,n:[4,5,4,3],src:"img/c_dag.png",sz:[40,59],k:"人物"},
-  w_nii:{nm:"半鬼の子ニィ",r:3,n:[5,4,6,6],src:"img/c_nii.png",sz:[39,59],k:"人物"},
-  w_mogura:{nm:"坑道モグラ",r:3,n:[6,6,5,4],src:"img/monster_023.png",sz:[131,90],k:"魔物"},
-  w_kageboushi:{nm:"カゲボウシ",r:1,n:[3,3,4,4],src:"img/monster_066.png",sz:[34,45],k:"魔物"},
-  w_yakou:{nm:"夜光キノコ",r:1,n:[2,4,4,3],src:"img/m_yakou.png",sz:[28,30],k:"魔物"},
-  w_kagee:{nm:"影絵の鹿",r:2,n:[5,3,4,4],src:"img/monster_149.png",sz:[27,45],k:"魔物"},
-  w_yamibotaru:{nm:"闇ボタル",r:1,n:[3,4,3,3],src:"img/monster_064.png",sz:[36,30],k:"魔物"},
-  w_kibasen:{nm:"キバ戦士",r:2,n:[5,4,3,4],src:"img/m_kibasen.png",sz:[76,45],k:"魔物"},
-  w_tsukihoe:{nm:"月吠え狼",r:2,n:[4,4,5,3],src:"img/m_tsukihoe.png",sz:[56,45],k:"魔物"},
-  w_takahei:{nm:"風切り鷹兵",r:2,n:[4,3,4,5],src:"img/monster_090.png",sz:[72,65],k:"魔物"},
-  w_raichou:{nm:"雷鳥",r:3,n:[5,5,5,6],src:"img/m_raichou.png",sz:[68,45],k:"魔物"},
-  w_ferga:{nm:"牙の長フェルガ",r:4,n:[8,6,6,7],src:"img/c_ferga.png",sz:[43,58],k:"人物"},
-  w_shuri:{nm:"翼の長シュリ",r:4,n:[7,7,6,7],src:"img/m_shuri.png",sz:[72,65],k:"魔物"},
-  w_orgo:{nm:"留守居のオルゴ",r:3,n:[4,7,6,4],src:"img/monster_005.png",sz:[37,72],k:"魔物"},
-  w_nene:{nm:"森の婆ネネ",r:4,n:[6,7,7,6],src:"img/c_nene.png",sz:[38,59],k:"人物"},
-  w_kitanoko:{nm:"北の子",r:1,n:[3,3,3,4],src:"img/c_kitanoko.png",sz:[38,59],k:"人物"},
-  w_rolo:{nm:"牙の若衆ロロ",r:2,n:[5,4,3,4],src:"img/m_rolo.png",sz:[76,45],k:"魔物"},
-  w_kana:{nm:"翼の語り部カナ",r:2,n:[3,5,4,4],src:"img/c_kana.png",sz:[44,59],k:"人物"},
-  w_numayamori:{nm:"沼ヤモリ兵",r:2,n:[4,4,4,4],src:"img/m_numayamori.png",sz:[53,70],k:"魔物"},
-  w_dokuhebi:{nm:"毒吐き大蛇",r:1,n:[3,3,4,3],src:"img/m_dokuhebi.png",sz:[32,30],k:"魔物"},
-  w_dorogame:{nm:"泥亀の盾持ち",r:2,n:[3,6,5,3],src:"img/m_dorogame.png",sz:[63,40],k:"魔物"},
-  w_kodaiko:{nm:"小鬼太鼓",r:1,n:[4,3,3,3],src:"img/monster_012.png",sz:[38,45],k:"魔物"},
-  w_dohyouoni:{nm:"土俵鬼",r:3,n:[7,5,4,5],src:"img/monster_091.png",sz:[106,90],k:"魔物"},
-  w_dara:{nm:"鱗の長ダーラ",r:4,n:[6,8,7,6],src:"img/c_dara.png",sz:[45,59],k:"人物"},
-  w_goura:{nm:"角の長ゴウラ",r:4,n:[8,7,6,6],src:"img/c_goura.png",sz:[38,59],k:"人物"},
-  w_doro:{nm:"鱗の料理番ドロ",r:2,n:[4,4,4,4],src:"img/m_doro.png",sz:[53,70],k:"魔物"},
-  w_donta:{nm:"角の太鼓打ちドン太",r:2,n:[5,3,4,4],src:"img/m_donta.png",sz:[38,45],k:"魔物"},
-  w_mondou:{nm:"問答好きの蛙",r:2,n:[3,5,5,3],src:"img/m_mondou.png",sz:[89,90],k:"魔物"},
-  w_kuuza:{nm:"空の玉座",r:4,n:[7,7,7,7],src:"img/c_gyokuza.png",sz:[30,40],k:"魔物"},
-  w_hakamoriM:{nm:"棺の門の墓守",r:2,n:[3,6,5,5],src:"img/c_hakamori.png",sz:[36,58],k:"人物"},
-  w_eihei:{nm:"王都の衛兵",r:1,n:[4,4,3,3],src:"img/c_eihei.png",sz:[35,58],k:"人物"},
-  w_goumon:{nm:"拷問具ゴーレム",r:2,n:[6,6,2,3],src:"img/m_goumon.png",sz:[64,68],k:"魔物"},
-  w_kanshu:{nm:"看守長",r:3,n:[7,5,4,4],src:"img/c_kanshu.png",sz:[44,59],k:"人物"},
-  w_tetsushojo:{nm:"鉄の処女ゴーレム",r:4,n:[8,9,4,5],src:"img/monster_152.png",sz:[85,90],k:"魔物"},
-  w_sasayaki:{nm:"冠の囁き",r:3,n:[4,5,8,7],src:"img/monster_141.png",sz:[34,35],k:"魔物"},
-  w_kokedaruma:{nm:"コケダルマ",r:1,n:[4,5,2,3],src:"img/monster_094.png",sz:[63,40],k:"魔物"},
-  w_yonaki:{nm:"ヨナキフクロウ",r:1,n:[3,2,5,4],src:"img/m_yonaki.png",sz:[22,30],k:"魔物"},
-  w_shinin:{nm:"死人の行軍",r:5,n:[8,9,9,8],src:"img/c_shinin.png",sz:[100,58],k:"人物"},
-  w_saomaou:{nm:"棹の魔王",r:5,n:[9,8,8,9],src:"img/c_saomaou.png",sz:[51,67],k:"人物"},
-  w_serinin:{nm:"競り人",r:1,n:[4,3,3,3],src:"img/c_serinin.png",sz:[42,58],k:"人物"},
-  w_sunamogu:{nm:"スナモグリ",r:2,n:[6,5,2,3],src:"img/m_sunamogu.png",sz:[131,90],k:"魔物"},
-  w_saboten:{nm:"サボテン拳士",r:2,n:[6,2,4,4],src:"img/monster_142.png",sz:[67,45],k:"魔物"},
-  w_sasori:{nm:"サソリ武者",r:2,n:[5,3,6,2],src:"img/monster_046.png",sz:[61,55],k:"魔物"},
-  w_kinkoro:{nm:"金のコロモチ",r:3,n:[6,5,5,5],src:"img/m_kinkoro.png",sz:[26,20],k:"魔物"},
-  w_muku:{nm:"麦わら帽の子",r:3,n:[5,6,6,4],src:"img/c_muku.png",sz:[41,60],k:"人物"},
-};
-Object.keys(CARDS).forEach(k=>delete CARDS[k]);
-Object.keys(WORLD).forEach((k,i)=>{ CARDS[k]={...WORLD[k],im:k,no:i+1}; IMG[k]=WORLD[k].sz; });
-ORDER.length=0; Object.keys(WORLD).forEach(k=>ORDER.push(k));
-GLOWS.length=0;
+// ---------- 札：「札の卓」（友だち対戦）と同じ276枚・同じ決まり・同じ見せ方（cards-data.js・rules.js・fx.js・sound.js を共有） ----------
+// 物語の中で使っていた札の名前（w_〜）は、この置きかえ表で札の卓の札に読みかえる（同じ絵の札はその札へ、ほかは同じ★の札へ）
+// 物語との食い違い（相手の看板札の名前・物語でもらう札など）は、あとで直す
+const WMAP={"w_kawauso":"m131","w_donguri":"m130","w_fukuro":"m112","w_hane":"m132","w_kakashi":"m088","w_oya":"m134","w_ishikoro":"m133","w_tsuta":"m005","w_nushi":"m135","w_mugiwara":"m136","w_kamausagi":"m003","w_fusha":"m082","w_hakamori":"m037","w_rousoku":"m007","w_sekkan":"m138","w_shishi":"m139","w_honeban":"m035","w_hagewashi":"m047","w_miira":"m143","w_zazan":"m024","w_yadokahou":"m146","w_tobiuo":"m145","w_kurage":"m086","w_kamome":"m026","w_junreigani":"m025","w_shirayuri":"m147","w_kanetsuki":"m015","w_irogarasu":"m148","w_inoriseki":"m058","w_shugozo":"m065","w_seiei":"m077","w_tetsuken":"m079","w_kurohei":"m018","w_shimofuri":"m054","w_yukidaruma":"m098","w_kogoe":"m039","w_shirokuma":"m052","w_senken":"m070","w_mogura":"m023","w_kageboushi":"m066","w_kagee":"m149","w_yamibotaru":"m064","w_takahei":"m090","w_orgo":"m005","w_kodaiko":"m012","w_dohyouoni":"m091","w_tetsushojo":"m152","w_sasayaki":"m141","w_kokedaruma":"m094","w_saboten":"m142","w_sasori":"m046","w_kinkoro":"g001","w_koromochi":"m038","w_mizugumo":"m186","w_ookami":"m008","w_garm":"m049","w_bram":"m059","w_teo":"m036","w_rinka":"m087","w_toraji":"m111","w_seri":"m113","w_poruka":"m011a","w_komari":"m012a","w_nat":"m014a","w_karin":"m082a","w_doro":"m112a","w_rizeria":"m063","w_hanna":"m118","w_sig":"m025b","w_vald":"m124","w_edmon":"m154","w_shoki":"m034","w_kai":"m019","w_iei":"m044","w_jako":"m067","w_gonzo":"m157","w_sekimori":"m117a","w_tomon":"m185","w_nakiya":"m002","w_akamugi":"m045","w_margo":"m155","w_aster":"m188","w_gina":"m122a","w_shokanban":"m158","w_tobakuban":"m006","w_taisho":"m053","w_mizuuri":"m092","w_ryogae":"m099","w_tsubo":"m033","w_keihin":"m114","w_sunaningyo":"m078","w_koganegai":"m173","w_tozoku":"m122","w_sasha":"m121","w_rojin":"m117","w_fukumen":"m009b","w_dreg":"m125","w_kaizoku":"m095","w_yakunin":"m183","w_ryoshi":"m175","w_okamiS":"m042a","w_uouri":"m137","w_todai":"m174","w_minarai":"m001","w_hatch":"m060","w_suifu":"m069","w_gaikotsu":"m009a","w_fujitsubo":"m030","w_utsubo":"m083","w_mifa":"m104","w_ordo":"m112b","w_riko":"m009","w_monso":"m027","w_kairouso":"m096","w_junreiM":"m028","w_junreiF":"m043","w_hoshigashi":"m074","w_kanetsukiS":"m001a","w_seitonoko":"m119","w_rouko":"m144","w_fuurou":"m011","w_kerbe":"m060b","w_oswald":"m093b","w_kishi":"m014","w_teishin":"m029","w_yukiusagi":"m042","w_tsurara":"m003a","w_hyouga":"m191","w_toride":"m093","w_bolts":"m037a","w_toby":"m064a","w_nel":"m061","w_elma":"m101","w_rokka":"m122b","w_gerd":"m180","w_dag":"m177","w_nii":"m200","w_yakou":"m038","w_kibasen":"m176","w_tsukihoe":"m007a","w_raichou":"m055","w_ferga":"m120","w_shuri":"m123","w_nene":"m008b","w_kitanoko":"m086","w_rolo":"m092a","w_kana":"m114a","w_numayamori":"m016","w_dokuhebi":"m112","w_dorogame":"m025a","w_dara":"m113b","w_goura":"m190","w_donta":"m017","w_mondou":"m020","w_kuuza":"m181","w_hakamoriM":"m086a","w_eihei":"m003","w_goumon":"m150","w_kanshu":"m075","w_yonaki":"m025","w_shinin":"m106","w_saomaou":"m108","w_serinin":"m162","w_sunamogu":"m022","w_muku":"m107"};
+const cv=id=>WMAP[id]||id;
+const ORDER=Object.keys(CARDS).sort((a,b)=>CARDS[a].no-CARDS[b].no), GLOWS=ORDER.filter(k=>CARDS[k].glow), OPPS=[], PRIZES=[], START=[];
 const PRACTICE=new URLSearchParams(location.search).get("practice")==="1"; // 1回目は賭けなしの練習
 const artSrc=c=>c.src||`../cards/img/c/${c.im}.png`;
 // 最初の札束：トトがくれる2枚と、おまけの札
@@ -206,28 +38,34 @@ OPPS.length=0; OPPS.push(
   {nm:"角の太鼓打ちドン太",who:"m:m_donta",cap:13,depth:3,sig:"w_goura",pool:["w_goura","w_donta","w_kodaiko","w_kodaiko","w_dohyouoni","w_dohyouoni","w_kibasen","w_tsukihoe","w_takahei","w_kitanoko","w_kagee","w_yakou"]},
   {nm:"留守居のオルゴ",who:"m:monster_005",cap:14,depth:3,sig:"w_kuuza",pool:["w_kuuza","w_orgo","w_nene","w_ferga","w_shuri","w_dara","w_goura","w_raichou","w_dohyouoni","w_dorogame","w_kagee","w_tsukihoe","w_kana","w_rolo"]});
 PRIZES.length=0;
-const SHOP_CARDS=["w_koromochi","w_kawauso","w_mizugumo","w_donguri","w_hane"], SHOP_PRICE=30;
+OPPS.forEach(o=>{ o.sig=cv(o.sig); o.pool=o.pool.map(cv); }); START.splice(0,START.length,...START.map(cv));   // 物語の札の名前を、札の卓の札に読みかえる
+const SHOP_CARDS=["w_koromochi","w_kawauso","w_mizugumo","w_donguri","w_hane"].map(cv), SHOP_PRICE=30;
 // お金はRPGの記録にある（同じ端末の保存場所）
 // 物語で出会うまでは相手の札に出さない人（RPGの進みの数）。出会う前の人物の絵を先に見せないため
-const LATE={w_edmon:41,w_vald:41,w_shoki:44,w_jako:45,w_sekimori:47,w_akamugi:46,w_aster:51,w_taisho:48,w_mizuuri:50,w_saboten:48,w_hagewashi:53,w_sunaningyo:53,w_rojin:53,w_miira:54,w_tozoku:54,w_koganegai:54,w_sasha:56,w_zazan:56,w_fukumen:59,w_dreg:65,w_kaizoku:64,w_yakunin:63,w_ryoshi:63,w_okamiS:63,w_uouri:63,w_todai:63,w_minarai:63,w_hatch:63,w_suifu:66,w_gaikotsu:64,w_fujitsubo:64,w_yadokahou:64,w_tobiuo:66,w_kurage:66,w_kamome:66,w_utsubo:66,w_mifa:73,w_ordo:68,w_riko:69,w_monso:68,w_kairouso:71,w_junreiM:67,w_junreiF:67,w_hoshigashi:68,w_kanetsukiS:68,w_seitonoko:68,w_junreigani:67,w_shirayuri:67,w_kanetsuki:71,w_irogarasu:71,w_inoriseki:71,w_rouko:71,w_shugozo:73,w_seiei:73,w_tetsuken:78,w_fuurou:78,w_kurohei:78,w_kerbe:80,w_oswald:81,w_kishi:81,w_teishin:81,w_toride:83,w_bolts:83,w_toby:83,w_nel:83,w_yukiusagi:84,w_shimofuri:84,w_yukidaruma:84,w_kogoe:84,w_elma:85,w_rokka:85,w_gerd:85,w_dag:86,w_nii:86,w_senken:87,w_tsurara:88,w_shirokuma:88,w_hyouga:90,w_mogura:88,w_kageboushi:91,w_yakou:91,w_kagee:91,w_yamibotaru:91,w_kibasen:93,w_tsukihoe:93,w_takahei:93,w_raichou:93,w_ferga:93,w_shuri:93,w_orgo:92,w_nene:92,w_kitanoko:92,w_rolo:93,w_kana:93,w_numayamori:93,w_dokuhebi:93,w_dorogame:93,w_kodaiko:93,w_dohyouoni:93,w_dara:93,w_goura:93,w_doro:93,w_donta:93,w_mondou:93,w_kuuza:96,w_kokedaruma:105,w_yonaki:105,w_hakamoriM:110,w_eihei:111,w_goumon:111,w_kanshu:112,w_tetsushojo:112,w_sasayaki:113};
+const LATE=(o=>{ const r={}; for(const k in o){ const n=cv(k); r[n]=Math.min(r[n]===undefined?1e9:r[n],o[k]); } return r; })({w_edmon:41,w_vald:41,w_shoki:44,w_jako:45,w_sekimori:47,w_akamugi:46,w_aster:51,w_taisho:48,w_mizuuri:50,w_saboten:48,w_hagewashi:53,w_sunaningyo:53,w_rojin:53,w_miira:54,w_tozoku:54,w_koganegai:54,w_sasha:56,w_zazan:56,w_fukumen:59,w_dreg:65,w_kaizoku:64,w_yakunin:63,w_ryoshi:63,w_okamiS:63,w_uouri:63,w_todai:63,w_minarai:63,w_hatch:63,w_suifu:66,w_gaikotsu:64,w_fujitsubo:64,w_yadokahou:64,w_tobiuo:66,w_kurage:66,w_kamome:66,w_utsubo:66,w_mifa:73,w_ordo:68,w_riko:69,w_monso:68,w_kairouso:71,w_junreiM:67,w_junreiF:67,w_hoshigashi:68,w_kanetsukiS:68,w_seitonoko:68,w_junreigani:67,w_shirayuri:67,w_kanetsuki:71,w_irogarasu:71,w_inoriseki:71,w_rouko:71,w_shugozo:73,w_seiei:73,w_tetsuken:78,w_fuurou:78,w_kurohei:78,w_kerbe:80,w_oswald:81,w_kishi:81,w_teishin:81,w_toride:83,w_bolts:83,w_toby:83,w_nel:83,w_yukiusagi:84,w_shimofuri:84,w_yukidaruma:84,w_kogoe:84,w_elma:85,w_rokka:85,w_gerd:85,w_dag:86,w_nii:86,w_senken:87,w_tsurara:88,w_shirokuma:88,w_hyouga:90,w_mogura:88,w_kageboushi:91,w_yakou:91,w_kagee:91,w_yamibotaru:91,w_kibasen:93,w_tsukihoe:93,w_takahei:93,w_raichou:93,w_ferga:93,w_shuri:93,w_orgo:92,w_nene:92,w_kitanoko:92,w_rolo:93,w_kana:93,w_numayamori:93,w_dokuhebi:93,w_dorogame:93,w_kodaiko:93,w_dohyouoni:93,w_dara:93,w_goura:93,w_doro:93,w_donta:93,w_mondou:93,w_kuuza:96,w_kokedaruma:105,w_yonaki:105,w_hakamoriM:110,w_eihei:111,w_goumon:111,w_kanshu:112,w_tetsushojo:112,w_sasayaki:113});
 function rpgStage(){ try{ return JSON.parse(localStorage.getItem("rpgPlay1")).flags.s||0; }catch(e){ return 0; } }
 // 後から足した札（相手の持ち札に、記録が作られた後で加えるもの）
-const ADDED=["w_sig","w_vald","w_edmon","w_shoki","w_hanna","w_fukuro","w_sekimori","w_tomon","w_akamugi","w_taisho","w_mizuuri","w_saboten","w_hagewashi","w_sunaningyo","w_rojin","w_miira","w_tozoku","w_koganegai","w_sasha","w_zazan","w_fukumen","w_dreg","w_kaizoku","w_yakunin","w_ryoshi","w_okamiS","w_uouri","w_todai","w_minarai","w_hatch","w_suifu","w_gaikotsu","w_fujitsubo","w_yadokahou","w_tobiuo","w_kurage","w_kamome","w_utsubo","w_mifa","w_ordo","w_riko","w_monso","w_kairouso","w_junreiM","w_junreiF","w_hoshigashi","w_kanetsukiS","w_seitonoko","w_junreigani","w_shirayuri","w_kanetsuki","w_irogarasu","w_inoriseki","w_rouko","w_shugozo","w_seiei","w_tetsuken","w_fuurou","w_kurohei","w_kerbe","w_oswald","w_kishi","w_teishin","w_toride","w_bolts","w_toby","w_nel","w_yukiusagi","w_shimofuri","w_yukidaruma","w_kogoe","w_elma","w_rokka","w_gerd","w_dag","w_nii","w_senken","w_tsurara","w_shirokuma","w_hyouga","w_mogura","w_kageboushi","w_yakou","w_kagee","w_yamibotaru","w_kibasen","w_tsukihoe","w_takahei","w_raichou","w_ferga","w_shuri","w_orgo","w_nene","w_kitanoko","w_rolo","w_kana","w_numayamori","w_dokuhebi","w_dorogame","w_kodaiko","w_dohyouoni","w_dara","w_goura","w_doro","w_donta","w_mondou","w_kuuza","w_kokedaruma","w_yonaki","w_hakamoriM","w_eihei","w_goumon","w_kanshu","w_tetsushojo","w_sasayaki"];
+const ADDED=["w_sig","w_vald","w_edmon","w_shoki","w_hanna","w_fukuro","w_sekimori","w_tomon","w_akamugi","w_taisho","w_mizuuri","w_saboten","w_hagewashi","w_sunaningyo","w_rojin","w_miira","w_tozoku","w_koganegai","w_sasha","w_zazan","w_fukumen","w_dreg","w_kaizoku","w_yakunin","w_ryoshi","w_okamiS","w_uouri","w_todai","w_minarai","w_hatch","w_suifu","w_gaikotsu","w_fujitsubo","w_yadokahou","w_tobiuo","w_kurage","w_kamome","w_utsubo","w_mifa","w_ordo","w_riko","w_monso","w_kairouso","w_junreiM","w_junreiF","w_hoshigashi","w_kanetsukiS","w_seitonoko","w_junreigani","w_shirayuri","w_kanetsuki","w_irogarasu","w_inoriseki","w_rouko","w_shugozo","w_seiei","w_tetsuken","w_fuurou","w_kurohei","w_kerbe","w_oswald","w_kishi","w_teishin","w_toride","w_bolts","w_toby","w_nel","w_yukiusagi","w_shimofuri","w_yukidaruma","w_kogoe","w_elma","w_rokka","w_gerd","w_dag","w_nii","w_senken","w_tsurara","w_shirokuma","w_hyouga","w_mogura","w_kageboushi","w_yakou","w_kagee","w_yamibotaru","w_kibasen","w_tsukihoe","w_takahei","w_raichou","w_ferga","w_shuri","w_orgo","w_nene","w_kitanoko","w_rolo","w_kana","w_numayamori","w_dokuhebi","w_dorogame","w_kodaiko","w_dohyouoni","w_dara","w_goura","w_doro","w_donta","w_mondou","w_kuuza","w_kokedaruma","w_yonaki","w_hakamoriM","w_eihei","w_goumon","w_kanshu","w_tetsushojo","w_sasayaki"].map(cv);
 function rpgGold(add){ try{ const t=JSON.parse(localStorage.getItem("rpgPlay1")); if(add){ t.gold+=add; localStorage.setItem("rpgPlay1",JSON.stringify(t)); } return t.gold; }catch(e){ return 0; } }
 function goldTag(){ return `<span style="color:var(--text)">${rpgGold().toLocaleString()} G</span>`; }
 
 // ---------- 記録 ----------
 let S;
-function fresh(){ return {v:4,col:countOf(START),seen:{},op:OPPS.map(o=>({pool:o.pool.slice(),base:[...new Set(o.pool)],won:0,lost:0})),last:{},coin:0,games:0,shigoro:0}; }
+function fresh(){ return {v:5,col:countOf(START),seen:{},op:OPPS.map(o=>({pool:o.pool.slice(),base:[...new Set(o.pool)],won:0,lost:0})),last:{},coin:0,games:0,shigoro:0}; }
 function countOf(a){ const c={}; a.forEach(x=>c[x]=(c[x]||0)+1); return c; }
-function load(){ try{ const t=localStorage.getItem(KEY); S=t?JSON.parse(t):fresh(); }catch(e){ S=fresh(); } if(S.v!==4) S=fresh();
+function load(){ try{ const t=localStorage.getItem(KEY); S=t?JSON.parse(t):fresh(); }catch(e){ S=fresh(); } if(S.v===4) S=migrate(S); if(S.v!==5) S=fresh();
   while(S.op.length<OPPS.length){ const o=OPPS[S.op.length]; S.op.push({pool:o.pool.slice(),base:[...new Set(o.pool)],won:0,lost:0}); }
   // 相手ごとに「もう配った札」を覚えておき、後の更新で相手に足した札は、その相手の持ち札へ一度だけ加える
   OPPS.forEach((o,k)=>{ const st=S.op[k]; if(!st.base) st.base=[...new Set(o.pool.filter(c=>!ADDED.includes(c)))];
     [...new Set(o.pool)].forEach(c=>{ if(!st.base.includes(c)){ o.pool.filter(x=>x===c).forEach(()=>st.pool.push(c)); st.base.push(c); } }); });
   // RPGの出来事でもらった札（rpgCardGift）を手札に入れる
-  try{ const gs=JSON.parse(localStorage.getItem("rpgCardGift")||"[]"); if(gs.length){ gs.forEach(c=>{ if(CARDS[c]) S.col[c]=(S.col[c]||0)+1; }); localStorage.removeItem("rpgCardGift"); save(); } }catch(e){}
+  try{ const gs=JSON.parse(localStorage.getItem("rpgCardGift")||"[]"); if(gs.length){ gs.forEach(c=>{ c=cv(c); if(CARDS[c]) S.col[c]=(S.col[c]||0)+1; }); localStorage.removeItem("rpgCardGift"); save(); } }catch(e){}
   Object.keys(S.col).forEach(k=>{ if(!CARDS[k]) delete S.col[k]; S.seen[k]=1; }); }
+// 前の記録（物語の札）を、札の卓の札に読みかえて引き継ぐ（持っていた札は、同じ枚数だけ読みかえた札になる）
+function migrate(T){ const mp=o=>{ const r={}; for(const k in o||{}){ const n=cv(k); if(CARDS[n]) r[n]=(r[n]||0)+o[k]; } return r; };
+  T.col=mp(T.col); const sn={}; Object.keys(T.seen||{}).forEach(k=>{ sn[cv(k)]=1; }); T.seen=sn;
+  (T.op||[]).forEach(st=>{ st.pool=(st.pool||[]).map(cv).filter(c=>CARDS[c]); if(st.base) st.base=[...new Set(st.base.map(cv))]; });
+  Object.keys(T.last||{}).forEach(k=>{ T.last[k]=(T.last[k]||[]).map(cv); }); T.v=5; return T; }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function restock(){
   OPPS.forEach((o,k)=>{ const st=S.op[k]; const want=countOf(o.pool.filter(c=>CARDS[c].r<=2)); const have=countOf(st.pool);
@@ -239,22 +77,23 @@ function sum(n){ return n[0]+n[1]+n[2]+n[3]; }
 function rk(list){ return list.reduce((s,c)=>s+CARDS[c].r,0); }
 
 // ---------- 札の絵 ----------
-const N=v=>v>=10?`<span style="letter-spacing:-.08em">10</span>`:String(v); // 10は「10」と書く
-const QF=(w,q)=>{ const t=q.map(k=>QK[k].nm).join("・"); return Math.max(8,Math.min(Math.round(w*0.14),Math.floor(w*0.94/t.length))); };   // くせの字の大きさ（2つでも1行に横並び）
+const N=v=>v>=10?`<span style="letter-spacing:-.08em">${v}</span>`:String(v); // 2けたの数字は字間をつめる（スキルで10をこえることもある）
+const QF=(w,q)=>{ const t=q.map(k=>QK[k].nm).join("・"); return Math.max(8,Math.min(Math.round(w*0.14),Math.floor(w*0.94/t.length))); };   // スキルの字の大きさ（2つでも1行に横並び）
+// 札の絵（札の卓と同じ）。o.n：今の数字／o.q：今のスキル／o.dim：もう働かないスキル（暗く）／o.wait：執念で戻る途中／o.sealed：封印／o.w：鉄壁の盾の辺
+// RPGだけ：o.mini（数字なしの小さな札）・o.count（同じ札の枚数）
 function cardEl(cid,owner,w,h,o={}){
   const c=CARDS[cid], d=document.createElement("div");
   d.className="card "+owner; d.style.width=w+"px"; d.style.height=h+"px";
   const nums=o.n||c.n, q=o.mini?[]:(o.q||c.q||[]), fs=Math.max(11,Math.round(w*0.19));
-  const wl=(o.q||c.q||[]).includes("wall")?nums.map(v=>v===Math.max(...nums)):[], WL=()=>"";   // 鉄壁が守っている辺は、数字の下に小さな盾の印（下で付ける）
+  // 鉄壁が守っている辺は、数字の下に小さな盾の印。盤の札は、置いたときに決まった辺（o.w）。手札は、いちばん小さい数字の辺
+  const wl=!(o.q||c.q||[]).includes("wall")?[]:o.w?[0,1,2,3].map(i=>o.w.includes(i)):nums.map(v=>v===Math.min(...nums)), WL=()=>"";
   const [iw,ih]=IMG[c.im], bw=w*0.96, bh=h*0.76;   // 絵の入る場所（.art と同じ）
-  const fr=(typeof SIZE!=="undefined"&&SIZE[c.im])||0, DPR=window.devicePixelRatio||1;   // 魔物：大きさの区分に合わせて枠のこの割合まで大きく（小さい生き物は小さめのまま）。人物：今までどおり
-  const fit=iw<=bw&&ih<=bh, sc=!fit?(iw>bw*1.7&&ih>bh*1.3?0.5:1):fr?Math.max(1,Math.round(Math.min(bw/iw,bh*fr/ih)*DPR)/DPR):Math.max(1,Math.floor(Math.min(w*0.88/iw,h*0.66/ih)));   // 人物は今までの大きさのまま
+  const fr=(typeof SIZE!=="undefined"&&SIZE[c.im])||0, DPR=window.devicePixelRatio||1;
+  const fit=iw<=bw&&ih<=bh, sc=!fit?(iw>bw*1.7&&ih>bh*1.3?0.5:1):fr?Math.max(1,Math.round(Math.min(bw/iw,bh*fr/ih)*DPR)/DPR):Math.max(1,Math.floor(Math.min(w*0.88/iw,h*0.66/ih)));
   const top=ih*sc<=bh?(bh-ih*sc)/2:0;
-  // はみ出す絵は、顔が枠の中（横は真ん中・縦は上から4割）に来るようにずらす。しっぽなどが切れるのはかまわない
-  const fc=!fit&&typeof FACE!=="undefined"&&FACE[c.im], cl=(v,lo)=>Math.min(0,Math.max(lo,v));
-  const ix=fc?cl(bw/2-fc[0]*iw*sc,bw-iw*sc):null, iy=fc&&ih*sc>bh?cl(bh*0.4-fc[1]*ih*sc,bh-ih*sc):top;
-  const pos=fc?`left:${ix}px;transform:none;top:${iy}px`:`top:${top}px`;
-  const qn=q.map(k=>QK[k].nm).join("・");
+  const fc=!fit&&typeof FACE!=="undefined"&&FACE[c.im], cl2=(v,lo)=>Math.min(0,Math.max(lo,v));
+  const ix=fc&&iw*sc>bw?cl2(bw/2-fc[0]*iw*sc,bw-iw*sc):null, iy=fc&&ih*sc>bh?cl2(bh*0.4-fc[1]*ih*sc,bh-ih*sc):top;
+  const pos=ix!==null?`left:${ix}px;transform:none;top:${iy}px`:`top:${iy}px`;
   d.innerHTML=`<div class="face"></div>
    <div class="art"><img src="${artSrc(c)}" style="width:${iw*sc}px;height:${ih*sc}px;${pos}"></div>
    ${c.r>=6?`<div class="holo"><i style="left:18%;top:30%"></i><i style="left:70%;top:22%;animation-delay:.6s"></i><i style="left:30%;top:62%;animation-delay:1.2s"></i><i style="left:78%;top:58%;animation-delay:.3s"></i><i style="left:52%;top:40%;animation-delay:.9s"></i></div>`:""}
@@ -263,15 +102,20 @@ function cardEl(cid,owner,w,h,o={}){
    <div class="n" style="font-size:${fs}px;right:${Math.round(w*0.04)}px;top:${Math.round(h*0.42)}px${WL(1)}">${N(nums[1])}</div>
    <div class="n" style="font-size:${fs}px;left:0;right:0;bottom:${q.length?Math.round(h*0.155):Math.round(h*0.04)}px${WL(2)}">${N(nums[2])}</div>
    <div class="n" style="font-size:${fs}px;left:${Math.round(w*0.04)}px;top:${Math.round(h*0.42)}px${WL(3)}">${N(nums[3])}</div>
-   ${q.length?`<div class="qk" style="font-size:${QF(w,q)}px;line-height:1.15">${q.map(k=>QK[k].nm).join("・")}</div>`:""}`;
+   ${q.length?`<div class="qk" style="font-size:${QF(w,q)}px;line-height:1.15">${q.map(k=>o.sealed?QK[k].nm:(o.dim||[]).includes(k)?`<span class="qd">${QK[k].nm}</span>`:(o.wait||[]).includes(k)?`<span class="qw">${QK[k].nm}</span>`:QK[k].nm).join("・")}</div>`:""}`;
   if(o.mini) d.querySelectorAll(".n").forEach(x=>x.remove());
-  d.style.borderColor=RARE[c.r]; d.style.borderWidth=c.r>=5?"3px":"2px"; if(c.r>=6) d.classList.add("r6"); if(c.r===5) d.classList.add("glow");   // ★5はどれも光が流れる（光る札も同じ）
-  if(o.shield) d.classList.add("shielded");
-  if(o.sealed) d.classList.add("sealed");
-  if(!o.sealed) wl.forEach((on,i)=>{ if(!on) return; const sh=document.createElement("i"); sh.className="wl"+(i===2?" side":""); sh.innerHTML='<svg viewBox="0 0 12 14"><path d="M6 1 11 3v4c0 3-2.2 5.2-5 6-2.8-.8-5-3-5-6V3z" fill="#d8e6ff" stroke="#1b2333" stroke-width="1.4"/></svg>'; d.querySelectorAll(".n")[i].appendChild(sh); });
+  d.style.borderColor=RARE[Math.min(6,c.r)]; d.style.borderWidth=c.r>=5?"3px":"2px"; if(c.r>=6) d.classList.add("r6"); if(c.r===5) d.classList.add("glow");   // ★5はどれも光が流れる（光る札も同じ）
+  if(o.shield) d.classList.add("shielded"); if(o.sealed) d.classList.add("sealed");
+  if(!o.sealed&&!o.mini) addShields(d,wl,(o.dim||[]).includes("wall"));
+  d._st={dim:o.dim||[],sealed:!!o.sealed,wait:o.wait||[],hand:!!o.hand};   // 長押し・タップの説明で、札の表と同じ様子を見せるため
   holdToShow(d,cid);
   if(o.count>1){ const b=document.createElement("div"); b.className="mark t"; b.style.bottom="auto"; b.style.top="-2px"; b.style.left="auto"; b.style.right="-2px"; b.style.transform="none"; b.textContent="×"+o.count; d.appendChild(b); }
   return d;
+}
+// 鉄壁の盾の印を付ける（on：辺ごとに付けるか。dead：働かないとき薄く）
+function addShields(d,on,dead){
+  d.querySelectorAll(".n .wl").forEach(e=>e.remove());
+  on.forEach((v,i)=>{ if(!v) return; const sh=document.createElement("i"); sh.className="wl"+(i===2?" side":"")+(dead?" dead":""); sh.innerHTML='<svg viewBox="0 0 12 14"><path d="M6 1 11 3v4c0 3-2.2 5.2-5 6-2.8-.8-5-3-5-6V3z" fill="#d8e6ff" stroke="#1b2333" stroke-width="1.4"/></svg>'; const n=d.querySelectorAll(".n")[i]; if(n) n.appendChild(sh); });
 }
 function backEl(w,h){ const d=el("div","card back"); d.style.width=w+"px"; d.style.height=h+"px"; d.innerHTML='<div class="bk"></div>'; return d; }
 function who(id,box){ // 人物の正面の立ち姿（2倍、上半身で切る）。"g"＝橋番のガルム（魔物の絵の顔）
@@ -282,9 +126,9 @@ function who(id,box){ // 人物の正面の立ち姿（2倍、上半身で切る
   d.style.cssText=`width:${box[0]}px;height:${box[1]}px;background-image:url(img/person_${id}.png);background-size:288px 600px;background-position:${-(96)+(box[0]-96)/2}px ${box[1]>=120?0:-4}px`;
   return d;
 }
-function desc(cid){ // 札をタップしたときの説明：名前と、くせ（名前の色を変えて、言葉で）
+function desc(cid){ // 札をタップしたときの説明：名前と、スキル（名前の色を変えて、言葉で）
   const c=CARDS[cid];
-  return `<div style="font-weight:700;font-size:14px">${c.nm}</div>`+(c.q?c.q.map(k=>`<div style="font-size:13px;line-height:1.45"><span style="color:var(--gold);font-weight:700">${QK[k].nm}</span>　${QK[k].ds}</div>`).join(""):`<div style="font-size:13px;color:var(--sub)">くせなし</div>`);
+  return `<div style="font-weight:700;font-size:14px">${c.nm}</div>`+(c.q?c.q.map(k=>`<div style="font-size:13px;line-height:1.45"><span style="color:var(--gold);font-weight:700">${QK[k].nm}</span>　${QK[k].ds}</div>`).join(""):`<div style="font-size:13px;color:var(--sub)">スキルなし</div>`);
 }
 function toast(t){ const e=document.createElement("div"); e.className="toast"; e.textContent=t; document.querySelector(".screen").appendChild(e); setTimeout(()=>e.remove(),1300); }
 const $app=document.getElementById("app");
@@ -294,8 +138,7 @@ function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.classN
 // ---------- 長押しで札をくわしく見る ----------
 let HOLD=null, EAT=false;
 function holdToShow(d,cid){
-  const start=(e)=>{ clearTimeout(HOLD); HOLD=setTimeout(()=>{ EAT=true; detail(cid); },420); };
-  const stop=()=>clearTimeout(HOLD);
+  const start=()=>{ clearTimeout(HOLD); HOLD=setTimeout(()=>{ EAT=true; detail(cid,d._st); },420); }, stop=()=>clearTimeout(HOLD);
   d.addEventListener("pointerdown",start); d.addEventListener("pointerup",stop); d.addEventListener("pointerleave",stop); d.addEventListener("pointercancel",stop);
   d.addEventListener("contextmenu",e=>e.preventDefault());
 }
@@ -303,18 +146,41 @@ document.addEventListener("click",e=>{ if(EAT){ EAT=false; e.stopPropagation(); 
 // 札をくわしく見るとき、さわった札と同じ色（青＝こちら・赤＝相手）で見せる
 let LASTOWN="nb";
 addEventListener("pointerdown",e=>{ const c=e.target.closest&&e.target.closest(".card"); LASTOWN=c?(c.classList.contains("op")?"op":c.classList.contains("me")?"me":"nb"):"nb"; },true);
-function detail(cid){
-  const c=CARDS[cid]; const v=el("div","veil"); v.style.zIndex=40;
-  const k=cardEl(cid,LASTOWN,150,196); k.classList.add("pop"); v.appendChild(k);
-  v.appendChild(el("div","",`<div style="font-size:20px;font-weight:700;text-align:center">${c.nm}</div><div style="text-align:center;color:${RARE[c.r]==="#fff"?"#ffe08a":RARE[c.r]};letter-spacing:2px">${"★".repeat(c.r)}</div>`));
-  const q=el("div","frame",""); q.style.cssText+="padding:10px 14px;max-width:320px;text-align:center;line-height:1.6";
-  q.innerHTML=`<div style="font-size:12px;color:var(--sub);margin-bottom:4px">No.${String(c.no).padStart(3,"0")}　${KIND_NM[c.k]}</div>`+
-    (c.q?c.q.map(k=>`<div style="color:var(--gold);font-size:16px;font-weight:700">${QK[k].nm}</div><div style="font-size:14px;margin-bottom:4px">${QK[k].ds}</div>`).join(""):`<div style="font-size:14px;color:var(--sub)">くせなし</div>`);
-  if(c.fam){ const f=ORDER.filter(x=>CARDS[x].fam===c.fam&&x!==cid); if(f.length) q.innerHTML+=`<div style="font-size:12px;color:var(--sub);margin-top:4px">同じ系統：${f.map(x=>S.seen[x]?CARDS[x].nm:"？？？").join("・")}</div>`; }
-  if(c.only) q.innerHTML+=`<div style="font-size:12px;color:#ffb3d0;margin-top:6px">${c.only}</div>`;
-  v.appendChild(q);
-  v.onclick=()=>v.remove();
-  (document.querySelector(".screen")||document.body).appendChild(v);
+// くわしく見るときも、札の表と同じ様子（暗い・取り消し線・戻る途中）で見せ、わけを一言そえる（札の卓と同じ）
+function whyDim(k,st){
+  if(st.hand) return "この先、条件がそろうことはない";
+  if(k==="peek") return "盤に出た。見えた札は、そのまま見える";
+  if(k==="guard") return "こらえた。この先は働かない";
+  if(k==="spite") return "使った。この先は働かない";
+  if(k==="revive") return "戻ってきた。この先は働かない";
+  if(FULLFIGHT.includes(k)) return "上下左右が埋まり、号令が届かない。この先は働かない";
+  if(k==="cheer") return "この手で働いた。この先は働かない";
+  if(k==="awe"||k==="seal") return "置いたときに働いた。この先は働かない";
+  if(k==="turn") return "置いたときに向きが決まった。この先は働かない";
+  if(k==="pinch") return "はさめる列が残っていない。この先は働かない";
+  if(k==="barrier") return "結界は1手だけ。この先は働かない";
+  if(ONPUT.includes(k)) return "置いたときに働いた（上がった数字はそのまま）。この先は働かない";
+  return "この先は働かない";
+}
+// 札をタップ（長押し）したときの説明：スキルごとに「いつ働くか（色の札）・名前」→ 起きること（1行）→ 細かい決まり（小さく）
+// 文はすべて cards-data.js の QK・QTM から。RPGだけ：図鑑の番号・同じ系統・手に入れ方
+function detail(cid,st){
+  SND.se("tap"); st=st||{dim:[],sealed:false,wait:[]};
+  const c=CARDS[cid], v=el("div","veil"); v.style.zIndex=40;
+  const k=cardEl(cid,LASTOWN,150,196,{dim:st.dim,sealed:st.sealed,wait:st.wait}); k.classList.add("pop"); v.appendChild(k);
+  v.appendChild(el("div","",`<div style="font-size:20px;font-weight:700;text-align:center">${c.nm}</div><div class="dst" style="text-align:center;color:${c.r>=6?"#ffe08a":RARE[c.r]};letter-spacing:2px">${"★".repeat(c.r)}</div>`));
+  const q=el("div","frame",""); q.style.cssText+="padding:10px 14px;width:min(330px,88vw);line-height:1.6";
+  const one=key=>{ const x=QK[key], t=QTM[x.tm];
+    const sealed=st.sealed, dim=!sealed&&(st.dim||[]).includes(key), wait=!sealed&&(st.wait||[]).includes(key);
+    const why=sealed?"封印で消された":dim?whyDim(key,st):wait?"取られている。次の自分の番に戻ってくる":"";
+    return `<div class="qx${sealed||dim?" off":""}${sealed?" cut":""}${wait?" wait":""}"><div class="qxh"><span class="qxt" style="color:${t.col};border-color:${t.col}88;background:${t.col}1f">${t.nm}</span><span class="qxn">${x.nm}</span></div>`
+      +`<div class="qxd">${x.ds.replace(/(すべての数字[＋−]\d+|取った札が追撃)/,'<span style="white-space:nowrap">$1</span>')}</div>${x.nt?`<div class="qxs">${x.nt.replace(/(（?1回だけ）?|盤の最後の1マスは選べない)/,'<span style="white-space:nowrap">$1</span>')}</div>`:""}${why?`<div class="qxw">▸ ${why}</div>`:""}</div>`; };
+  let body=`<div style="font-size:12px;color:var(--sub);text-align:center;margin-bottom:4px">No.${String(c.no).padStart(3,"0")}</div>`;
+  body+=c.q?c.q.map(one).join(""):`<div style="font-size:14px;color:var(--sub);text-align:center">スキルなし</div>`;
+  if(c.fam){ const f=ORDER.filter(x=>CARDS[x].fam===c.fam&&x!==cid); if(f.length) body+=`<div style="font-size:12px;color:var(--sub);margin-top:6px;text-align:center">同じ系統：${f.map(x=>S&&S.seen[x]?CARDS[x].nm:"？？？").join("・")}</div>`; }
+  if(c.only) body+=`<div style="font-size:12px;color:#ffb3d0;margin-top:6px;text-align:center">${c.only}</div>`;
+  q.innerHTML=body;
+  v.appendChild(q); v.onclick=()=>v.remove(); document.body.appendChild(v);   // 画面の外に置く：相手の手で画面が描き直されても、開いたままにする
 }
 
 // ---------- 相手の手札（上限の中で一番強い5枚。看板札は必ず入れる） ----------
@@ -516,7 +382,7 @@ function prep(k){
   const can=(()=>{ const c=countOf(pool); for(const x of mine){ if(!c[x]) return false; c[x]--; } return mine.length===5 && rk(mine)<=o.cap; })();
   if(!can) mine=quickDeck(pool,o.cap);
   const loan=pool.length<5;
-  if(loan){ mine=pool.slice(); while(mine.length<5) mine.push("w_koromochi"); }
+  if(loan){ mine=pool.slice(); while(mine.length<5) mine.push(cv("w_koromochi")); }
   P={k,op:opDeck,mine,target:null,loan,glow};
   drawPrep();
 }
@@ -526,7 +392,7 @@ function quickDeck(pool,cap){ // 上限の中で強い5枚（数字の合計の�
   return h;
 }
 function weight(mine){ return rk(mine); }
-const KEEP=["w_iei","w_saomaou","w_shinin"]; // 物語でもらった形見の札：相手は狙わない（賭けで失わない）
+const KEEP=["w_iei","w_saomaou","w_shinin"].map(cv); // 物語でもらった形見の札：相手は狙わない（賭けで失わない）
 function oppPick(){ // 相手も、こちらと同じく伏せた札から1枚をでたらめに選ぶ（勝負が始まるまで見せない）
   if(P.loan||PRACTICE) return null;
   const c=P.mine.filter(x=>!KEEP.includes(x)), a=c.length?c:P.mine; return a[Math.floor(Math.random()*a.length)];
@@ -596,50 +462,159 @@ function drawPrep(){
   }
 }
 
-function guessHands(G,n){
-  const m=G.h[0].filter(x=>x).length, pool=(typeof S!=="undefined"&&S)?owned():START.slice(), out=[];
-  for(let k=0;k<n;k++){ const p=pool.slice(), h=[]; for(let j=0;j<m&&p.length;j++){ h.push(p.splice(Math.floor(Math.random()*p.length),1)[0]); } out.push(h); }
-  return out;
+// ---------- 音（札の卓と同じ音。RPGの曲はそのまま、ここでは効果音とジングルだけ鳴らす） ----------
+const sndOn=()=>{ try{ return localStorage.getItem("rpgSnd")!=="0"; }catch(_){ return true; } };   // RPGの「音を消す」に合わせる
+const SND={ se:n=>{ try{ if(sndOn()) window.FUDA_SND&&FUDA_SND.se(n); }catch(_){} }, jingle:n=>{ try{ if(sndOn()) window.FUDA_SND&&FUDA_SND.jingle(n); }catch(_){} } };
+window.FX_SND=SND.se;   // 勝負の演出（fx.js）からも鳴らす
+
+// ---------- 相手の考え（札の卓のCPUと同じ。相手の強さ depth 1〜3 ＝ よわい・ふつう・つよい） ----------
+// こちらの手札は見えないので、こちらの持ち札から、見えていない札で何通りか想像して読む（覗き見で見えた札は、必ず入れる）
+function cpuPool(){ const ex=countOf([...M.G.b.filter(x=>x).map(c=>c.cid)]); return owned().filter(x=>{ if(ex[x]){ ex[x]--; return false; } return true; }); }
+function cpuHands(pool,m,n){ const kn=(M.cpuPeek||[]).filter(([i,c])=>M.G.h[0][i]===c).map(([,c])=>c).slice(0,m), out=[];
+  for(let k=0;k<n;k++){ const p=pool.slice(); kn.forEach(c=>{ const j=p.indexOf(c); if(j>=0) p.splice(j,1); }); const h=kn.slice(); while(h.length<m&&p.length) h.push(p.splice(Math.floor(Math.random()*p.length),1)[0]); while(h.length<m) h.push(M.G.h[0].find(x=>x)); out.push(h); } return out; }
+function cpuLv(){ return Math.max(0,Math.min(2,(OPPS[M.k].depth||1)-1)); }
+function cpuMove(){
+  const lv=cpuLv(); if(lv===2) return cpuMoveStrong();
+  const depth=lv+1, mine=M.G.h[1], G={b:M.G.b,h:[M.G.h[0],mine],lost:M.G.lost,bar:M.G.bar};
+  const ms=moves(G,1); if(lv===0&&Math.random()<0.35) return ms[Math.floor(Math.random()*ms.length)];
+  const m=M.G.h[0].filter(x=>x).length, hands=cpuHands(cpuPool(),m,depth>1?3:1);
+  let best=ms[0],bv=-1e9;
+  for(const [i,c] of ms){ let v=0; for(const h of hands){ const g={b:G.b,h:[h,mine],lost:G.lost,bar:G.bar}; play(g,1,i,c,null); v+=search(g,0,depth-1,-1e9,1e9); } v=v/hands.length+Math.random()*(lv===0?3:0.6); if(v>bv){ bv=v; best=[i,c]; } }
+  return best;
 }
-function aiMove(G,depth){
-  const ms=moves(G,1); let best=null,bv=-1e9;
-  const hands=depth>1?guessHands(G,3):[G.h[0]];
-  for(const [i,c] of ms){ let v=0; for(const h of hands){ const g={b:G.b,h:[h,G.h[1]]}; play(g,1,i,c,null); v+=search(g,0,depth-1,-1e9,1e9); } v=v/hands.length+Math.random()*0.6; if(v>bv){ bv=v; best=[i,c]; } }
+// つよい：終盤（空きマスが5つ以下）は最後まで読み切る。読み切れない先は「取った枚数」と「むき出しの辺が、ふつうの札に負ける見込み」で見る
+const CPU_NB=[[-1,0,0],[0,1,1],[1,0,2],[0,-1,3]];
+let CPU_BEAT=null;
+function cpuBeat(){ if(CPU_BEAT) return CPU_BEAT; const A=[]; for(const k of Object.keys(CARDS)) for(const v of CARDS[k].n) A.push(v); CPU_BEAT=[]; for(let n=0;n<=12;n++) CPU_BEAT[n]=A.filter(v=>v>n).length/A.length; return CPU_BEAT; }
+function cpuEval(G){ const B=cpuBeat(); let v=(cnt(G,1)-cnt(G,0))*10;
+  G.b.forEach((c,i)=>{ if(!c) return; const y=Math.floor(i/3),x=i%3; let safe=1;
+    for(const [dy,dx,mi] of CPU_NB){ const ny=y+dy,nx=x+dx; if(ny<0||ny>2||nx<0||nx>2||G.b[ny*3+nx]) continue; if(c.w&&c.w.includes(mi)) continue; safe*=1-B[Math.max(0,Math.min(12,c.n[mi]))]; }
+    const risk=(1-safe)*(c.g?0.5:1)*5; v+= c.o===1? -risk : risk; });
+  return v; }
+function cpuMM(G,turn,d,a,b){
+  if(G.b.every(x=>x)) return (score(G,1)-score(G,0))*100;
+  if(d===0) return cpuEval(G);
+  const ms=moves(G,turn); if(!ms.length) return cpuEval(G);
+  let v=turn===1?-1e9:1e9;
+  for(const [i,c] of ms){ const g={b:G.b,h:[G.h[0],G.h[1]],lost:G.lost,bar:G.bar}; play(g,turn,i,c,null); const x=cpuMM(g,1-turn,d-1,a,b);
+    if(turn===1){ v=Math.max(v,x); a=Math.max(a,v); } else { v=Math.min(v,x); b=Math.min(b,v); } if(a>=b) break; }
+  return v; }
+function cpuMoveStrong(){
+  const mine=M.G.h[1], G={b:M.G.b,h:[M.G.h[0],mine],lost:M.G.lost,bar:M.G.bar}, ms=moves(G,1);
+  const m=M.G.h[0].filter(x=>x).length, empt=G.b.filter(x=>!x).length, depth=empt<=5?empt:3;
+  const hands=cpuHands(cpuPool(),m,8);
+  let best=ms[0],bv=-1e9;
+  for(const [i,c] of ms){ let v=0; for(const h of hands){ const g={b:G.b,h:[h,mine],lost:G.lost,bar:G.bar}; play(g,1,i,c,null); v+=cpuMM(g,0,depth-1,-1e9,1e9); }
+    v=v/hands.length+Math.random()*0.3; if(v>bv){ bv=v; best=[i,c]; } }
   return best;
 }
 
 // 札をさわる：押したまま動かすと、つまんで運べる（空いたマスで離すと置く）。動かさずに離すと、くわしく見る
+// 運んでいる間は、置いたときの数字とスキルの名前を先に見せる（札の卓と同じ）
 function dragOrTap(d,cid,canDrag,onDrop){
   d.classList.add("drag");
   d.addEventListener("pointerdown",e=>{
     e.preventDefault();
-    const sx=e.clientX, sy=e.clientY; let ghost=null, over=null, ox=0, oy=0;
+    const sx=e.clientX, sy=e.clientY; let ghost=null, over=null, ox=0, oy=0, pvAt=undefined;
     const clearHov=()=>document.querySelectorAll(".cell.hov,.cell.can").forEach(c=>c.classList.remove("hov","can"));
+    const blocked=c=>!!(M&&M.G&&M.G.bar&&M.G.bar.s===0&&M.G.bar.c===c);   // 結界のマスには置けない
     const move=ev=>{
       if(!ghost){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<8||!canDrag()) return;
         clearTimeout(HOLD);
         const r=d.getBoundingClientRect(); ox=sx-r.left; oy=sy-r.top;
         ghost=d.cloneNode(true); ghost.classList.remove("sel"); ghost.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;margin:0;z-index:50;pointer-events:none;transform:scale(1.1);box-shadow:0 10px 20px #000b`;
         document.body.appendChild(ghost); d.style.opacity=".25";
-        document.querySelectorAll(".cell").forEach(c=>{ if(!c.firstChild) c.classList.add("can"); }); }
+        document.querySelectorAll(".cell").forEach(c=>{ if(!c.querySelector(".card")&&!blocked(+c.dataset.i)) c.classList.add("can"); }); }
       ghost.style.left=(ev.clientX-ox)+"px"; ghost.style.top=(ev.clientY-oy)+"px";
       const t=document.elementFromPoint(ev.clientX,ev.clientY), cell=t&&t.closest(".cell");
       document.querySelectorAll(".cell.hov").forEach(c=>c.classList.remove("hov"));
-      over=cell&&!cell.firstChild?+cell.dataset.i:null; if(over!==null) cell.classList.add("hov");
+      over=cell&&!cell.querySelector(".card")&&!blocked(+cell.dataset.i)?+cell.dataset.i:null; if(over!==null) cell.classList.add("hov");
+      if(over!==pvAt){ pvAt=over; showPv(ghost,cid,over); }
     };
     const up=ev=>{ removeEventListener("pointermove",move); removeEventListener("pointerup",up); removeEventListener("pointercancel",up);
-      if(ghost){ ghost.remove(); d.style.opacity=""; clearHov(); if(over!==null&&ev.type==="pointerup") onDrop(over); return; }
-      if(ev.type==="pointerup"&&!EAT){ clearTimeout(HOLD); detail(cid); }
+      if(ghost){ ghost.remove(); d.style.opacity=""; clearHov(); clearPvn(); if(over!==null&&ev.type==="pointerup") onDrop(over); return; }
+      if(ev.type==="pointerup"&&!EAT){ clearTimeout(HOLD); detail(cid,d._st); }
     };
     addEventListener("pointermove",move); addEventListener("pointerup",up); addEventListener("pointercancel",up);
   });
 }
+function clearPvn(){ document.querySelectorAll(".pvn").forEach(e=>e.remove()); document.querySelectorAll(".n.pushed").forEach(e=>{ e.classList.remove("pushed"); e.style.transform=""; }); }
+function showPv(ghost,cid,cell){
+  const me=0, rg=(CARDS[cid].q||[]).includes("rage")?(M&&M.G&&M.G.lost||[0,0])[me]:0;
+  if(window.FX&&FX.css) FX.css();
+  const hand=CARDS[cid].n.map(v=>cl(v+rg)); let n=hand.slice(), tag="", hr=hand;   // hr：比べる元の数字（回転のときは、同じだけ回した手札の数字）
+  if(cell!==null&&M&&M.G&&!(CARDS[cid].q||[]).includes("gamble")){ const info=[]; n=eff(cid,cell,M.G,me,false,info); const w=wb(M.G,cell,me); if(w){ n=n.map(v=>v+w); info.push(["ward",w]); }
+    if((CARDS[cid].q||[]).includes("turn")){ const q=CARDS[cid].q, tie=q.includes("tie")||q.includes("king"), rev=q.includes("rev"); let best=n,bk=-1,br=0; for(let r=0;r<4;r++){ const m=[0,1,2,3].map(i=>n[(i-r+4)%4]); const k=countFlips(M.G,cell,me,m.map(v=>v-w),tie,rev); if(k>bk){ bk=k; best=m; br=r; } } if(br){ n=best; hr=[0,1,2,3].map(i=>hand[(i-br+4)%4]); info.push(["turn",1]); } }
+    tag=info.filter(([k,v])=>v&&k!=="rage").map(([k])=>QK[k].nm).join("　"); }
+  ghost.querySelectorAll(".n").forEach((e,i)=>{ const up=n[i]>hr[i]; e.innerHTML=N(n[i])+(up?`<i class="fxar pva up k${i}">↑</i>`:""); e.classList.toggle("pv",up); });
+  if((CARDS[cid].q||[]).includes("wall")){ const mn=Math.min(...n), on=n.map(v=>v===mn); addShields(ghost,on,false); }
+  // 指で隠れて見えないので、となりのマスの、こちら寄りのふちにも、その辺の数字を薄く見せる（盤の外を向く辺は出さない）
+  clearPvn();
+  if(cell!==null){ const cells=document.querySelectorAll(".board .cell"), y=Math.floor(cell/3), x=cell%3;
+    [[0,-1,0,"bottom:3px;left:0;right:0"],[1,0,1,"left:4px;top:50%;transform:translateY(-50%)"],[2,1,0,"top:3px;left:0;right:0"],[3,0,-1,"right:4px;top:50%;transform:translateY(-50%)"]].forEach(([i,dy,dx,pos])=>{
+      const ny=y+dy, nx=x+dx; if(ny<0||ny>2||nx<0||nx>2) return;
+      const m=el("div","pvn"+(n[i]>hr[i]?" up":"")); m.innerHTML=N(n[i]); m.style.cssText=pos; cells[ny*3+nx].appendChild(m);
+      const nb=cells[ny*3+nx].querySelector(".card"), fn=nb&&nb.querySelectorAll(".n")[(i+2)%4];
+      if(fn){ const a=m.getBoundingClientRect(), b=fn.getBoundingClientRect();
+        if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom){
+          const dd=i===0?-(b.bottom-a.top+2):i===2?(a.bottom-b.top+2):i===1?(a.right-b.left+2):-(b.right-a.left+2);
+          fn.classList.add("pushed"); fn.style.transform=(i===0||i===2)?`translateY(${dd}px)`:`translateX(${dd}px)`; } } }); }
+  let t=ghost.querySelector(".pvtag"); if(!t){ t=el("div","pvtag"); ghost.appendChild(t); } t.textContent=tag; t.style.display=tag?"":"none";
+}
+
+// ---------- スキルの名前の明るさ（札の卓と同じ：暗い＝この先なにが起きても、二度と働かない） ----------
+const ONPUT=["corner","center","edge","lone","pack","early","late","under","upset","rage","cheer","awe","gamble","seal","turn"];
+const FULLFIGHT=["diag","chain","drain"];   // その札の「勝負」（置いたとき・号令・仇討ち）でしか働かない。追撃では働かない
+let ANIM=null;   // 演出の途中：{cell:置いたマス, pre:置く前の盤}
+function spent(c,cell,G){
+  const q=CARDS[c.cid].q||[];
+  if(ANIM&&ANIM.cell===cell) return q.filter(k=>(k==="guard"&&!c.g)||(k==="spite"&&!c.sp)||(k==="revive"&&!c.rv&&c.rb===undefined));   // 置いたばかり：その手が終わるまでは、使った一度きりのスキルだけ
+  const B=ANIM?ANIM.pre:G.b, shut=adj(cell).every(([t])=>B[t]);
+  return q.filter(k=>ONPUT.includes(k)
+    ||(FULLFIGHT.includes(k)&&shut&&!has(c,"avenge"))
+    ||(k==="pinch"&&!pinchOpen(cell,B))
+    ||(k==="barrier"&&!(G.bar&&G.bar.f===cell))
+    ||(k==="guard"&&!c.g)||(k==="spite"&&!c.sp)||(k==="revive"&&!c.rv&&c.rb===undefined)||k==="peek");
+}
+function pinchOpen(cell,B){ const y=Math.floor(cell/3), x=cell%3; return NB.some(([dy,dx])=>{ const fy=y+2*dy, fx=x+2*dx; return fy>=0&&fy<=2&&fx>=0&&fx<=2&&!B[fy*3+fx]; }); }
+function waiting(c){ return c.rv&&c.rb!==undefined?["revive"]:[]; }
+// 手札で、条件が二度とそろわないスキル（真ん中・角取り・縁取り・先駆け・挟撃・結界）
+function handDim(cid,G,me){
+  const q=CARDS[cid].q||[], d=[]; if(M.first===undefined) return d;
+  const placed=G.h[me].filter(x=>!x).length, next=M.first===me?2*placed:2*placed+1;   // 自分が次に置くとき、盤にある札の数
+  if(q.includes("early")&&next>=4) d.push("early");
+  if(q.includes("center")&&G.b[4]) d.push("center");
+  if(q.includes("corner")&&CORNER.every(i=>G.b[i])) d.push("corner");
+  if(q.includes("edge")&&[1,3,5,7].every(i=>G.b[i])) d.push("edge");
+  if(q.includes("pinch")&&!G.b[4]&&G.b.every((x,i)=>i===4||x)) d.push("pinch");
+  if(q.includes("barrier")&&9-next-1<2) d.push("barrier");
+  return d;
+}
+
+// ---------- 覗き見：手札に覗き見があれば、勝負が始まったところで相手の札が見える（1枚で2枚、2枚で4枚、3枚以上ですべて） ----------
+const pkCnt=h=>Math.min(5,2*(h||[]).filter(c=>c&&CARDS[c]&&(CARDS[c].q||[]).includes("peek")).length);
+function pkPick(hand,skip){ const ix=[0,1,2,3,4].filter(i=>i!==skip&&hand[i]); for(let i=ix.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ix[i],ix[j]]=[ix[j],ix[i]]; } return ix.map(i=>[i,hand[i]]); }
+const pkVis=()=>(M.pkIn||[]).slice(0,pkCnt(M.mineAll));
+const pkDur=()=>500+160*Math.max(0,pkVis().length-1)+230;
+function pkWill(){ return !!(M&&M.G&&!M.peekOn&&pkVis().length&&M.G.h[0].some(c=>c&&(CARDS[c].q||[]).includes("peek"))); }
+function pkReveal(){ if(!pkWill()) return;
+  if(window.FX&&FX.css) FX.css();
+  M.G.h[0].forEach((c,hi)=>{ if(!c||!(CARDS[c].q||[]).includes("peek")) return;   // 覗き見の札すべてに、金の名前
+    const hc=document.querySelector(`.handrow [data-hi="${hi}"]`); if(!hc) return;
+    hc.classList.add("rgup","fxglow"); const t=el("div","fxlab",QK.peek.nm); hc.appendChild(t); setTimeout(()=>{ t.remove(); hc.classList.remove("fxglow"); },1300); });
+  SND.se("chain");
+  pkVis().forEach(([i],k)=>setTimeout(()=>{ const b=document.querySelector(`.oprow [data-slot="${i}"]`); if(b) b.classList.add("pkflipout"); },500+k*160));
+  setTimeout(()=>{ M.peekOn=true; M.peekNew=true; SND.se("flip"); if(!M.busy) drawMatch(); },pkDur());
+}
+
 // ---------- 勝負の画面 ----------
 let M=null;
 function startMatch(){
   const k=P.k, first=Math.random()<0.5?0:1;
-  M={k,G:{b:Array(9).fill(null),h:[P.mine.slice(),P.op.slice()],lost:[0,0]},turn:-1,sel:null,busy:true,
+  M={k,G:{b:Array(9).fill(null),h:[P.mine.slice(),P.op.slice()],lost:[0,0]},turn:-1,busy:true,mineAll:P.mine.slice(),opAll:P.op.slice(),
      wager:(P.target===null||PRACTICE)?null:{take:P.op[P.target],give:P.loan?null:oppPick()},loan:P.loan,known:P.target};   // 貸し札のときは、こちらは何も失わない
+  M.pkIn=pkPick(P.op,P.target);   // こちらの覗き見で見える札（指名してもう見えている札は外す）
+  if(pkCnt(P.op)) M.cpuPeek=pkPick(P.mine).slice(0,pkCnt(P.op));   // 相手の覗き見：こちらの札を知ったうえで考える（こちらには分からない）
   drawMatch(); tossOnBoard(first);
 }
 function tossOnBoard(first){
@@ -650,58 +625,113 @@ function tossOnBoard(first){
     nb.appendChild(el("div","lbl","相手の指名")); nb.appendChild(cardEl(M.wager.give,"me",46,60)); ov.appendChild(nb);
     setTimeout(()=>{ nb.style.opacity="1"; },900);
   }
-  bd.appendChild(ov);
+  bd.appendChild(ov); SND.se("coin");
   setTimeout(()=>{ ov.querySelector(".tosstx").textContent=first===0?"こちらの先攻":"相手の先攻"; ov.classList.add("done"); },1500);
-  setTimeout(()=>{ ov.remove(); M.turn=first; M.busy=false; drawMatch(); if(first===1) setTimeout(aiTurn,400); },2600);
+  setTimeout(()=>{ ov.remove(); M.first=first; M.turn=first; M.busy=false; drawMatch();
+    const pk=pkWill(); if(pk) pkReveal();
+    if(first===1) setTimeout(aiTurn,pk?pkDur()+200:400); },2600);
 }
 function dims(){
   const H=$app.clientHeight, W=Math.min(440,$app.clientWidth);
-  let ch=Math.min(150,(H-330)/3), cw=Math.round(ch/1.27);
+  let ch=Math.min(150,(H-335)/3), cw=Math.round(ch/1.27);
   if(cw*3+24>W-20){ cw=Math.floor((W-44)/3); ch=Math.round(cw*1.27); }
   return {cw:Math.floor(cw),ch:Math.floor(ch)};
 }
 function drawMatch(fx,bo){ // bo：演出の途中の盤（無ければ今の盤）
-  const o=OPPS[M.k], s=screen(), G=bo?{b:bo,h:M.G.h,lost:M.G.lost}:M.G, D=dims();
-  const top=el("div","score");
-  const ow=el("div",""); ow.style.cssText="display:flex;align-items:center;gap:6px"; const w=el("div",""); w.style.cssText="width:36px;height:40px;overflow:hidden"; w.appendChild(who(o.who,[36,60])); ow.appendChild(w); ow.appendChild(el("div","",`<span style="font-size:13px">${o.nm}</span>`));
+  const o=OPPS[M.k], s=screen(); s.classList.add("match"); const G=bo?{b:bo,h:M.G.h,lost:M.G.lost}:M.G, D=dims(), me=0;
+  const top=el("div","score opbar");
+  const ow=el("div",""); ow.style.cssText="display:flex;align-items:center;gap:6px"; const w=el("div",""); w.style.cssText="width:32px;height:34px;overflow:hidden"; w.appendChild(who(o.who,[32,52])); ow.appendChild(w); ow.appendChild(el("div","",`<span style="font-size:14px">${o.nm}</span>`));
   top.appendChild(ow); top.appendChild(el("div","",`<b style="color:var(--opL)">${score(G,1)}</b>`)); s.appendChild(top);
-  const or=el("div","row"); or.style.minHeight="70px";
-  G.h[1].forEach((cid,i)=>{ if(!cid){ const e=el("div",""); e.style.cssText="width:50px;height:65px"; or.appendChild(e); return; } if(i!==M.known){ or.appendChild(backEl(50,65)); return; } const c=cardEl(cid,"op",50,65); c.classList.add("target"); or.appendChild(c); });
+  const or=el("div","row oprow"); or.style.minHeight="88px";   // 相手の手札も、自分の手札と同じ大きさ
+  G.h[1].forEach((cid,i)=>{ if(!cid){ const e=el("div",""); e.style.cssText="width:64px;height:84px"; or.appendChild(e); return; }
+    if(i===M.known){ const c=cardEl(cid,"op",64,84); c.classList.add("target"); c.onclick=()=>{ if(!EAT) detail(cid,c._st); }; or.appendChild(c); return; }   // 指名した札：はじめから見えている
+    const pk=M.peekOn&&pkVis().find(([j])=>j===i);   // 覗き見で見えている札
+    if(pk){ const c=cardEl(cid,"op",64,84); c.appendChild(el("div","pkb","覗")); if(M.peekNew&&!bo) c.classList.add("pkflipin"); c.onclick=()=>{ if(!EAT) detail(cid,c._st); }; or.appendChild(c); return; }
+    const b=backEl(64,84); b.dataset.slot=i; or.appendChild(b); });
+  if(!bo) M.peekNew=false;
   s.appendChild(or);
   const bd=el("div","frame board"); bd.style.gridTemplateColumns=`repeat(3,${D.cw}px)`;
   for(let i=0;i<9;i++){
     const ce=el("div","cell"); ce.style.width=D.cw+"px"; ce.style.height=D.ch+"px"; ce.dataset.i=i;
     const c=G.b[i];
-    if(c){ const full=CARDS[c.cid].q||[]; const e=cardEl(c.cid,c.o===0?"me":"op",D.cw-4,D.ch-4,{n:c.n,shield:c.g,q:full,sealed:full.length&&!c.q.length}); if(fx&&fx[i]) e.classList.add(fx[i]); e.onclick=()=>{ if(!EAT) detail(c.cid); }; ce.appendChild(e); }
+    if(c){ const full=CARDS[c.cid].q||[]; const e=cardEl(c.cid,c.o===me?"me":"op",D.cw-4,D.ch-4,{n:c.n.map(v=>v+wb(G,i,c.o)),shield:c.g,q:full,sealed:full.length&&!c.q.length,w:c.w,dim:spent(c,i,G),wait:waiting(c)}); if(fx&&fx[i]) e.classList.add(fx[i]); e.onclick=()=>{ if(!EAT) detail(c.cid,e._st); }; ce.appendChild(e); }
+    else if(!bo&&M.pend&&M.pend.cell===i){ const p=M.pend, w2=wb(M.G,i,me), e=cardEl(p.cid,"me",D.cw-4,D.ch-4,{n:eff(p.cid,i,M.G,me,false,[]).map(v=>v+w2)}); e.classList.add("pend"); e.appendChild(el("div","pendx","✕")); e.onclick=()=>{ if(M.pend!==p) return; M.pend=null; SND.se("tap"); drawMatch(); }; ce.appendChild(e); }   // 結界のマスを選んでいる間：置こうとした札（さわると置き直し）
+    else if(!bo&&M.pend&&M.pend.cs.includes(i)){ const p=M.pend; ce.classList.add("barc"); ce.appendChild(el("div","barm pick",QK.barrier.nm)); ce.onclick=()=>{ if(M.pend!==p) return; myPlay(p.hi,p.cell,i); }; }   // 選べるマス
+    else if(!bo&&G.bar&&G.bar.c===i) ce.appendChild(el("div","barm",QK.barrier.nm));   // 結界：相手が次の1手だけ置けないマス
     bd.appendChild(ce);
   }
   s.appendChild(bd);
-  const info=el("div","info2",M.turn===1?"相手が考えている…":""); s.appendChild(info);
-  const mr=el("div","row"); mr.style.minHeight="96px";
-  const dz=M.wager&&M.wager.give?G.h[0].findIndex(x=>x&&base(x)===M.wager.give):-1; // 同じ札が2枚あっても、印は1枚だけ
-  G.h[0].forEach((cid,i)=>{ if(!cid){ const e=el("div",""); e.style.cssText="width:64px;height:84px"; mr.appendChild(e); return; } const c=cardEl(cid,"me",64,84); if(i===dz) c.classList.add("danger");
-    const canGo=()=>M&&!M.busy&&M.turn===0&&!document.querySelector(".veil"); if(canGo()) c.classList.add("ready");
-    dragOrTap(c,cid,canGo,cell=>{ if(canGo()&&!M.G.b[cell]&&M.G.h[0][i]===cid) humanPlay(i,cell); }); mr.appendChild(c); });   // 押したまま運んで置く。タップでくわしく
+  const tt=M.turn<0||M.over?"":!bo&&M.pend?"結界を張るマスを選ぶ":M.turn===me?"あなたの番":"相手の番", tb=el("div","turnbar "+(M.turn===me?"me":"op")+(!tt?" none":""),tt); if(M.turn===1) tb.classList.add("dots3"); s.appendChild(tb);
+  const mr=el("div","row handrow"); mr.style.minHeight="88px";
+  const canGo=()=>M&&M.G&&!M.busy&&!M.over&&M.turn===me&&!M.pend&&!document.querySelector(".veil");
+  if(!bo){ const cur=(G.lost||[0,0])[me]; if(cur>(M.rageSeen||0)&&!M.rageT){ M.rageT=Date.now(); M.rageFrom=M.rageSeen||0; setTimeout(()=>{ if(M){ M.rageSeen=cur; M.rageT=0; } },1200); } }
+  const dz=M.wager&&M.wager.give?G.h[0].findIndex(x=>x&&base(x)===M.wager.give):-1;   // 相手の指名：同じ札が2枚あっても、印は1枚だけ
+  G.h[0].forEach((cid,i)=>{ if(!cid||(!bo&&M.pend&&M.pend.hi===i)){ const e=el("div",""); e.style.cssText="width:64px;height:84px"; mr.appendChild(e); return; }
+    const rg=(CARDS[cid].q||[]).includes("rage")?(bo?(M.rageSeen||0):(G.lost||[0,0])[me]):0, c=cardEl(cid,"me",64,84,{...(rg?{n:CARDS[cid].n.map(v=>cl(v+rg))}:{}),dim:handDim(cid,G,me),hand:true});
+    if(rg&&!bo&&M.rageT&&Date.now()-M.rageT<250){   // 怒りで上がった：札が少し浮き、数字が前の数から緑の新しい数へ上がる
+      const up=rg-M.rageFrom, ns=c.querySelectorAll(".n"); ns.forEach((e,k)=>{ e.innerHTML=N(cl(CARDS[cid].n[k]+rg-up)); });
+      c.classList.add("rgup"); SND.se("chain"); if(window.FX&&FX.css) FX.css(); const t=el("div","fxlab",QK.rage.nm); c.appendChild(t);
+      setTimeout(()=>{ ns.forEach((e,k)=>{ e.innerHTML=N(cl(CARDS[cid].n[k]+rg)); if(window.FX&&FX.bumpN) FX.bumpN(e,k,1); }); },260);
+      setTimeout(()=>{ t.remove(); c.classList.remove("rgup"); },1100); }
+    if(i===dz) c.classList.add("danger"); if(canGo()) c.classList.add("ready");
+    c.dataset.hi=i;
+    dragOrTap(c,cid,canGo,cell=>{ if(canGo()&&!M.G.b[cell]&&!(M.G.bar&&M.G.bar.s===me&&M.G.bar.c===cell)&&M.G.h[me][i]===cid) place(i,cell); }); mr.appendChild(c); });
   s.appendChild(mr);
-  const bt=el("div","score"); bt.appendChild(el("div","lbl",M.wager?"賭けの勝負":"賭けなし")); bt.appendChild(el("div","",`<b style="color:var(--meL)">${score(G,0)}</b>`)); s.appendChild(bt);
+  const bt=el("div","score mebar"); bt.appendChild(el("div","lbl",M.wager?"賭けの勝負":"賭けなし")); bt.appendChild(el("div","",`<b style="color:var(--meL)">${score(G,me)}</b>`)); s.appendChild(bt);
 }
-const EVNM={chainx:"連鎖！",combo:"合計！",seal:"封印",curse:"祟り！",spite:"道連れ！",back:"執念で戻った！",grow:"成長",turn:"回転",debuff:"威圧"};
-function animate(ev,done){ // 起きたことを、ひと場面ずつ見せる（fx.js）
+function animate(ev,done,pre){ // 起きたことを、ひと場面ずつ見せる（fx.js）
+  window.FX_ME=0;
   ev.forEach(e=>{ if(e.cell!==undefined&&M.G.b[e.cell]) S.seen[M.G.b[e.cell].cid]=1; });
-  FX.run(ev,b=>{ drawMatch(null,b); return document.querySelector(".board"); },()=>{ drawMatch(); done(); });
+  const put=ev.find(e=>e.t==="put"); ANIM=put&&pre?{cell:put.cell,pre}:null;   // この手の演出が終わるまで、置いた札の「置いたときのスキル」は明るいまま
+  const m0=M; FX.run(ev,b=>{ if(M!==m0) return el("div","board"); drawMatch(null,b); return document.querySelector(".board"); },()=>{ ANIM=null; if(M!==m0) return; drawMatch(); done(); },pre);
 }
-function humanPlay(hi,cell){
-  M.busy=true; M.sel=null; const ev=[]; play(M.G,0,hi,cell,ev,true);
-  animate(ev,()=>{ M.busy=false; endOrNext(1); });
+// 結界の札を置いた：となりの空きマスから、結界を張るマスを選ぶ（置いたあとの空きが1マスだけのときは、選べない＝そのまま置く）
+function barChoices(cell){ const G=M.G; if(G.b.filter(x=>!x).length-1<2) return []; return adj(cell).map(([t])=>t).filter(t=>!G.b[t]); }
+function place(hi,cell){
+  const cid=M.G.h[0][hi];
+  if((CARDS[cid].q||[]).includes("barrier")){ const cs=barChoices(cell); if(cs.length){ M.pend={hi,cell,cid,cs}; SND.se("put"); drawMatch(); return; } }
+  myPlay(hi,cell);
 }
+function myPlay(hi,cell,bar){ M.pend=null; M.busy=true; apply(0,hi,cell,bar); }
 function aiTurn(){
-  M.busy=true; drawMatch();
-  setTimeout(()=>{ const [hi,cell]=aiMove(M.G,OPPS[M.k].depth); const ev=[]; play(M.G,1,hi,cell,ev,true); animate(ev,()=>{ M.busy=false; endOrNext(0); }); },450);
+  if(!M||M.over) return; M.busy=true; drawMatch(); const m0=M;
+  setTimeout(()=>{ if(M!==m0||M.over) return; const [hi,cell]=cpuMove(); apply(1,hi,cell); },700);
 }
-function endOrNext(nextSide){
-  if(M.G.b.every(x=>x)||!M.G.h[nextSide].some(x=>x)){ setTimeout(result,500); return; } // 置ける札がない側の番になったら、そこで終わる（止まらないように）
-  M.turn=nextSide; drawMatch(); if(nextSide===1) setTimeout(aiTurn,500);
+function apply(side,hi,cell,bar){
+  bar=typeof bar==="number"?bar:null;   // 結界を張るマス（相手は決まりの選び方で選ぶ）
+  const ev=[], pre=M.G.b; play(M.G,side,hi,cell,ev,true,bar);
+  animate(ev,()=>bravo(ev,side,()=>{ M.busy=false; const nx=1-side;
+    if(M.G.b.every(x=>x)||!M.G.h[nx].some(x=>x)){ M.over=true; setTimeout(result,500); return; }   // 置ける札がない側の番になったら、そこで終わる
+    M.turn=nx; drawMatch(); if(nx===1) aiTurn(); }),pre);
 }
+// ---------- 大量取り：1手で3枚以上ひっくり返したら、その手の勝負がすべて終わってから、大きく見せる（札の卓と同じ） ----------
+const BRV=3;
+function bravo(ev,mover,done){
+  const c=[new Set(),new Set()]; ev.forEach(e=>{ if(e.t==="flip"&&(e.side===0||e.side===1)) c[e.side].add(e.cell); });
+  c.forEach((s,sd)=>s.forEach(i=>{ if(!M||!M.G.b[i]||M.G.b[i].o!==sd) s.delete(i); }));
+  const sd=c[mover].size>=c[1-mover].size?mover:1-mover, cells=[...c[sd]], n=cells.length, m0=M;
+  if(n<BRV||!M){ done(); return; }
+  const whoC=sd===0?"me":"op", tier=n>=5?3:n>=4?2:1, nm=sd===0?"あなた":OPPS[M.k].nm;
+  const bd=document.querySelector(".board"), r=bd?bd.getBoundingClientRect():null, cy=r?r.top+r.height/2:innerHeight/2;
+  const ov=el("div",`brv ${whoC} t${tier}`); ov.style.setProperty("--cy",cy+"px"); document.body.appendChild(ov);
+  SND.se("brv"+Math.min(n,5));
+  cells.forEach((i,k)=>setTimeout(()=>{ const x=document.querySelector(`.board .cell[data-i="${i}"] .card`); if(x) x.classList.add("brvc",whoC); },k*110));
+  const t1=Math.min(n,5)*110+120, end=t1+(tier===1?1250:tier===2?1650:2000);
+  setTimeout(()=>{ if(!ov.isConnected) return;
+    ov.innerHTML=`<div class="ray"></div>${tier>1?'<div class="fl"></div>':""}<div class="in"><div class="tx">${n}枚取り<span class="ex">${"！".repeat(tier)}</span></div>${nm?`<div class="sub">${nm}</div>`:""}</div><div class="bp"></div>`;
+    const col=whoC==="me"?["#7fb0ef","#bfe0ff","#fff"]:["#f08a7e","#ffc8bf","#fff"];
+    burst(ov.querySelector(".bp"),tier===1?16:tier===2?30:44,tier===1?col:col.concat(["#ff5f5f","#5fe08a","#5fd0ff","#d07bff","#ffd35a"]));
+    const sc=document.querySelector(".screen"); if(sc){ sc.classList.remove("shake","shake1"); void sc.offsetWidth; sc.classList.add(tier>1?"shake":"shake1"); setTimeout(()=>sc.classList.remove("shake","shake1"),600); } },t1);
+  setTimeout(()=>ov.classList.add("out"),end);
+  setTimeout(()=>{ ov.remove(); document.querySelectorAll(".brvc").forEach(x=>x.classList.remove("brvc","me","op")); if(M===m0&&M) done(); },end+300);
+}
+// 紙吹雪：まん中から外へ飛び散る小さな札
+function burst(host,n,cols){ for(let k=0;k<n;k++){ const p=el("i","pt"), a=Math.random()*Math.PI*2, d=110+Math.random()*170;
+  p.style.cssText=`--c:${cols[k%cols.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-40}px;--r:${Math.round(Math.random()*720-360)}deg;animation-delay:${Math.random()*.12}s`; host.appendChild(p); setTimeout(()=>p.remove(),1800); } }
+// ---------- 勝ち負け：手札の星くらべ → 勝ち負け →（星が少ないほうが勝ったら）下克上 → 賭けた札（札の卓の見せ方＋RPGの賭け） ----------
+// 下克上：勝った側の手札の星が、負けた側より4つ以上少ない。8つ以上なら大下克上
+const GEKO=4, GEKO2=8;
+const handStars=h=>(h||[]).reduce((a,c)=>a+(CARDS[c]?CARDS[c].r:0),0);
 function result(){
   const st=S.op[M.k], me=score(M.G,0), op=score(M.G,1), win=me>op, draw=me===op;
   if(win){ st.won++; S.coin+=40; } else if(!draw) st.lost++;
@@ -713,17 +743,44 @@ function result(){
   }
   save();
   drawMatch();
-  const v=el("div","veil");
-  v.appendChild(el("div","big",win?"勝ち":draw?"引き分け":"負け"));
-  v.appendChild(el("div","",`<span style="color:var(--meL);font-size:22px">${me}</span>　対　<span style="color:var(--opL);font-size:22px">${op}</span>`+(win?`　<span style="color:var(--gold)">◎+40</span>`:"")));
-  if(got||lost){ const c=cardEl(got||lost,got?"me":"op",120,156); c.classList.add("flip"); v.appendChild(c); v.appendChild(el("div","",got?`${CARDS[got].nm}を手に入れた！`:`${CARDS[lost].nm}を取られた…`)); }
-  else if(draw&&M.wager) v.appendChild(el("div","lbl","賭けた札は、どちらも動かない"));
+  const ms=handStars(M.mineAll), os=handStars(M.opAll); let geko=0, whoW="";
+  if(!draw){ const ws=win?ms:os, ls=win?os:ms; geko=ls-ws>=GEKO2?2:ls-ws>=GEKO?1:0; whoW=win?"me":"op"; }
+  const v=el("div","veil res anim"), T=[], at=(t,f)=>T.push(setTimeout(f,t));
+  const x=el("div","rsx"), d=Math.abs(ms-os);
+  x.innerHTML=`<div class="sd me"><div class="nm">あなたの手札</div><div class="sv"><i>★</i><b>${ms}</b></div></div>`
+    +`<div class="mid">${d?`★${d}<br>の差`:"同じ星"}</div>`
+    +`<div class="sd op"><div class="nm">${OPPS[M.k].nm}</div><div class="sv"><i>★</i><b>${os}</b></div></div>`;
+  v.appendChild(x); const sv=x.querySelectorAll(".sv b");
+  const badge=geko?el("div","gkb",geko===2?"大下克上":"下克上"):null; if(badge) v.appendChild(badge);
+  const big=el("div","big"+(win?" win":draw?"":" lose"),win?"勝ち":draw?"引き分け":"負け"); v.appendChild(big);
+  const sc=el("div","rsc",`<span style="color:var(--meL)">${me}</span>　対　<span style="color:var(--opL)">${op}</span>`+(win?`　<span style="color:var(--gold)">◎+40</span>`:"")); v.appendChild(sc);
+  const bx=el("div","rsbtn");
+  if(got||lost){ const c=cardEl(got||lost,got?"me":"op",104,136); c.classList.add("flip"); bx.appendChild(c); bx.appendChild(el("div","",got?`${CARDS[got].nm}を手に入れた！`:`${CARDS[lost].nm}を取られた…`)); }
+  else if(draw&&M.wager) bx.appendChild(el("div","lbl","賭けた札は、どちらも動かない"));
   const r=el("div","row"); r.style.gap="10px";
   const a=el("button","btn gold","もう一勝負"); a.onclick=()=>prep(M.k);
   const b=el("button","btn","卓を離れる"); b.onclick=town;
-  if(!PRACTICE) r.appendChild(a); r.appendChild(b); v.appendChild(r);
+  if(!PRACTICE) r.appendChild(a); r.appendChild(b); bx.appendChild(r); v.appendChild(bx);
   document.querySelector(".screen").appendChild(v);
-  setTimeout(()=>awards(),900);
+  // はじめて結果を出すときの演出（画面をさわると、最後まで飛ばす）
+  const tR=1550, tG=2500, tEnd=geko?4700:2350; let fin=false;
+  [big,sc,bx].forEach(e=>e.classList.add("hide")); if(badge) badge.classList.add("hide");
+  const done=()=>{ if(fin) return; fin=true; T.forEach(clearTimeout); v.classList.remove("anim"); v.querySelectorAll(".hide").forEach(e=>e.classList.remove("hide")); const gb=v.querySelector(".gkban"); if(gb) gb.remove(); sv[0].textContent=ms; sv[1].textContent=os; setTimeout(()=>awards(),400); };
+  v.addEventListener("pointerdown",e=>{ if(!fin&&!e.target.closest("button")){ e.preventDefault(); done(); } });
+  sv[0].textContent="0"; sv[1].textContent="0"; const NN=18;
+  for(let k=1;k<=NN;k++) at(250+k*50,()=>{ sv[0].textContent=Math.round(ms*k/NN); sv[1].textContent=Math.round(os*k/NN); if(k%3===0) SND.se("tick"); });
+  at(250+NN*50+60,()=>{ SND.se("starhit"); x.classList.add("set"); });
+  at(tR,()=>{ big.classList.remove("hide"); big.classList.add("slam"); sc.classList.remove("hide"); sc.classList.add("fin");
+    if(geko) SND.se("drum"); else SND.jingle(win?"win":draw?"draw":"lose");
+    if(win&&!geko) burst(v,14,["#ffe08a","#f3d48a","#fff"]); });
+  if(geko) at(tG,()=>{   // 下克上：光って、帯が回り、大きな字がどんと出る
+    const gb=el("div","gkban"+(geko===2?" g2":"")), wsN=whoW==="me"?ms:os, lsN=whoW==="me"?os:ms;
+    gb.innerHTML=`<div class="ray"></div><div class="fl"></div><div class="tx">${geko===2?"大下克上":"下克上"}</div>`
+      +`<div class="sub ${whoW}">${whoW==="me"?"あなた":OPPS[M.k].nm}の${geko===2?"大":""}下克上！</div><div class="sub2">★${wsN} の手札で ★${lsN} の手札に勝った</div>`;
+    v.appendChild(gb); burst(gb,geko===2?40:26,geko===2?["#ff5f5f","#ffd35a","#5fe08a","#5fd0ff","#d07bff","#fff"]:["#ffe08a","#ff8a5a","#fff","#ffcf5a"]);
+    SND.se(geko===2?"gekokujo2":"gekokujo"); const s0=document.querySelector(".screen"); s0.classList.add("shake"); setTimeout(()=>s0.classList.remove("shake"),600);
+    at(tEnd-450,()=>{ gb.classList.add("out"); if(badge){ badge.classList.remove("hide"); badge.classList.add("pop"); } }); });
+  at(tEnd,done);
 }
 // 限定の札：条件を満たしたら、まだ持っていなければ渡す
 function awards(){
@@ -734,11 +791,11 @@ function awards(){
   const id=due[0]; S.gotL=S.gotL||{}; S.gotL[id]=1; gain(id); reveal(id,"限定の札！",()=>awards());
 }
 // 札売り：5枚入りのパック（まぜ札）と、★1の1枚売り
-const GIFT_ONLY=["w_kinkoro","w_gonzo"]; // 景品や物語でだけもらえる札は、パックに入れない
+const GIFT_ONLY=["w_kinkoro","w_gonzo"].map(cv); // 景品や物語でだけもらえる札は、パックに入れない
 const PACK_PRICE=150, PACK_ODDS=[[1,50],[2,32],[3,13],[4,4.5],[5,0.5]];
 function packPool(){ // 物語でもう出会った魔物と人物の札（形見・限定・光る札は入らない）
   const st=rpgStage();
-  return Object.keys(CARDS).filter(id=>{ const c=CARDS[id]; return (c.k==="魔物"||c.k==="人物")&&c.r>=1&&c.r<=5&&!c.glow&&!c.only&&!KEEP.includes(id)&&!GIFT_ONLY.includes(id)&&(LATE[id]||0)<=st; });
+  return Object.keys(CARDS).filter(id=>{ const c=CARDS[id]; return (c.k==="魔物"||c.k==="色違い")&&c.r>=1&&c.r<=5&&!c.glow&&!c.only&&!KEEP.includes(id)&&!GIFT_ONLY.includes(id)&&(LATE[id]||0)<=st; });
 }
 function rollPack(){ // 5枚。最後の1枚は★2以上
   const by={}; packPool().forEach(id=>(by[CARDS[id].r]=by[CARDS[id].r]||[]).push(id));
